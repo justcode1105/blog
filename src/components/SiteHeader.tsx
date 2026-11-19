@@ -10,7 +10,7 @@ export function SiteHeader() {
 
   const navLinks = [
     { name: "Home", href: "/" },
-    { name: "Stories", href: "/#stories" },
+    { name: "Stories", href: "/#latest" },
   ];
 
   return (

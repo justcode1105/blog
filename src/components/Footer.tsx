@@ -21,7 +21,7 @@ export async function Footer() {
               The DevBlog<span className="text-[#1d4ed8]">.</span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-6 text-[#0f172a]/60">
-              Independent notes on creativity, craft, technology, and the beautifully ordinary.
+              Your daily digest of modern technology. Cut through the noise to find the latest in tech, curated just for you.
             </p>
           </div>
 
@@ -65,7 +65,7 @@ export async function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between border-t border-[#0f172a]/10 pt-8 text-sm text-[#0f172a]/50 md:flex-row">
           <p>&copy; {currentYear} The DevBlog. All rights reserved.</p>
-          <p className="mt-3 md:mt-0">Built with Next.js &amp; Sanity.</p>
+          <p className="mt-4 md:mt-0">Designed and built with care by The DevBlog team.</p>
         </div>
       </div>
     </footer>

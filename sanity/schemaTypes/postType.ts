@@ -43,6 +43,14 @@ export const postType = defineType({
       type: "datetime",
     }),
     defineField({
+      name: "views",
+      title: "Views",
+      type: "number",
+      readOnly: true,
+      initialValue: 0,
+      validation: (rule) => rule.integer().min(0),
+    }),
+    defineField({
       name: "author",
       title: "Author",
       type: "reference",

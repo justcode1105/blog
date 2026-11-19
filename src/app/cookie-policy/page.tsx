@@ -8,7 +8,6 @@ export const metadata: Metadata = {
 export default function CookiePolicyPage() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 pb-20 pt-12 md:px-10 md:pt-16">
-      <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-[#2563eb]">Legal</p>
       <h1 className="text-5xl font-bold leading-[0.98] tracking-[-0.06em] md:text-7xl">Cookie Policy</h1>
       <div className="prose mt-8 max-w-none text-lg text-[#0f172a]/75">
         <p>This page describes how cookies may be used on The DevBlog.</p>

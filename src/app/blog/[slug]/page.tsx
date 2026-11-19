@@ -10,6 +10,7 @@ import { FeedbackForm } from "@/components/FeedbackForm";
 import { portableTextComponents } from "@/components/PortableTextComponents";
 import { RelatedPosts, type RelatedPost } from "@/components/RelatedPosts";
 import { NativeShareButton } from "@/components/NativeShareButton";
+import { ViewTracker } from "@/components/ViewTracker";
 
 export const instant = false;
 
@@ -147,7 +148,6 @@ export default async function ArticlePage({
         />
         <article>
           <header className="pb-10 pt-12 text-center md:pt-16">
-            <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-[#2563eb]">From the journal</p>
             <div className="relative mx-auto max-w-3xl">
               <h1 className="mx-auto max-w-3xl px-14 text-5xl font-bold leading-[0.98] tracking-[-0.06em] md:px-16 md:text-7xl">
                 {post.title}
@@ -191,6 +191,7 @@ export default async function ArticlePage({
           </div>
 
           <FeedbackForm postId={post._id || `demo:${slug}`} />
+          {isSanityConfigured && process.env.SANITY_API_WRITE_TOKEN && <ViewTracker slug={slug} />}
           <RelatedPosts posts={relatedPosts} />
 
           <footer className="mx-auto mt-14 flex max-w-2xl items-center justify-between border-t border-[#0f172a]/10 pt-7">
