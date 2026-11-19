@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PortableText } from "@portabletext/react";
+import { cacheLife, cacheTag } from "next/cache";
 import { client } from "../../../../sanity/lib/client";
 import { urlFor } from "../../../../sanity/lib/image";
 import { isSanityConfigured } from "../../../../sanity/env";
@@ -29,6 +30,10 @@ const demoPost: Post = {
 };
 
 async function getPost(slug: string): Promise<Post | null> {
+  "use cache";
+  cacheLife("max");
+  cacheTag("sanity", "posts", `post:${slug}`);
+
   if (!isSanityConfigured) {
     return slug === "make-room-for-better-ideas" ? demoPost : null;
   }
@@ -69,7 +74,7 @@ export default async function ArticlePage({
   const post = await getPost(slug);
   if (!post) notFound();
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://digest.thedevblog.tech";
   const shareUrl = `${siteUrl}/blog/${slug}`;
 
   return (

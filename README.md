@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000` locally.
 
 ## Connect Sanity
 
@@ -17,6 +17,6 @@ Open `http://localhost:3000`.
 2. Create a free project at [sanity.io](https://www.sanity.io/).
 3. Set `NEXT_PUBLIC_SANITY_PROJECT_ID` and, if needed, `NEXT_PUBLIC_SANITY_DATASET`.
 4. Restart the development server.
-5. Open `http://localhost:3000/studio` to edit posts.
+5. Open `http://localhost:3000/studio` locally to edit posts.
 
 The included demo article is shown until Sanity credentials are configured.

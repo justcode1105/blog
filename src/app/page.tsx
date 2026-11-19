@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { client } from "../../sanity/lib/client";
 import { urlFor } from "../../sanity/lib/image";
 import { isSanityConfigured } from "../../sanity/env";
@@ -30,7 +30,8 @@ const demoPosts: Post[] = [
 
 async function getPosts(): Promise<Post[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("max");
+  cacheTag("sanity", "posts");
 
   if (!isSanityConfigured) return demoPosts;
   return client.fetch(
