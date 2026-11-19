@@ -1,30 +1,45 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PortableText } from "@portabletext/react";
+import { PortableText, toPlainText } from "@portabletext/react";
 import { cacheLife, cacheTag } from "next/cache";
 import { client } from "../../../../sanity/lib/client";
 import { urlFor } from "../../../../sanity/lib/image";
 import { isSanityConfigured } from "../../../../sanity/env";
-import { SiteHeader } from "@/components/SiteHeader";
 import { ShareButtons } from "@/components/ShareButtons";
+import { FeedbackForm } from "@/components/FeedbackForm";
+import { portableTextComponents } from "@/components/PortableTextComponents";
+import { RelatedPosts, type RelatedPost } from "@/components/RelatedPosts";
+import { NativeShareButton } from "@/components/NativeShareButton";
 
 export const instant = false;
 
 type Post = {
+  _id?: string;
   title: string;
   excerpt?: string;
   publishedAt?: string;
   coverImage?: unknown;
+  tags?: string[];
   body?: React.ReactNode;
+  author?: {
+    name?: string;
+    bio?: string;
+    github?: string;
+  };
 };
 
 const demoPost: Post = {
   title: "Make room for better ideas",
   excerpt: "A small field guide to noticing more and creating with intention.",
   publishedAt: "2026-11-18",
+  author: {
+    name: "methembedev",
+    bio: "Creator of The DevBlog, sharing practical notes on creativity, craft, and modern technology.",
+    github: "https://github.com/justcode1105",
+  },
   body: [
     { _key: "1", _type: "block", style: "normal", children: [{ _type: "span", text: "Good ideas rarely arrive because we demand them. They tend to appear at the edge of attention—during a walk, in the pause before a meeting, or while an entirely ordinary task gives the mind enough room to wander." }] },
-    { _key: "2", _type: "block", style: "h2", children: [{ _type: "span", text: "Leave a little space" }] },
+    { _key: "2", _type: "block", style: "h2", children: [{ _type: "span", text: "How do you make room for better ideas?" }] },
     { _key: "3", _type: "block", style: "normal", children: [{ _type: "span", text: "The strongest creative routines are not always the most ambitious ones. Often, they begin by protecting a small amount of unclaimed time. Keep a notebook nearby. Take the slower route. Begin before you feel ready." }] },
   ] as unknown as React.ReactNode,
 };
@@ -38,11 +53,34 @@ async function getPost(slug: string): Promise<Post | null> {
     return slug === "make-room-for-better-ideas" ? demoPost : null;
   }
   const post = await client.fetch<Post | null>(
-    `*[_type == "post" && slug.current == $slug][0]{title,excerpt,publishedAt,coverImage,body}`,
+    `*[_type == "post" && slug.current == $slug][0]{_id,title,excerpt,publishedAt,coverImage,tags,body,author->{name,bio,github}}`,
     { slug },
   );
   if (post) return post;
   return slug === "make-room-for-better-ideas" ? demoPost : null;
+}
+
+async function getRelatedPosts(post: Post): Promise<RelatedPost[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag("sanity", "posts");
+
+  if (!isSanityConfigured || !post._id || !post.tags?.length) return [];
+  return client.fetch<RelatedPost[]>(
+    `*[
+      _type == "post" &&
+      _id != $postId &&
+      count(tags[@ in $tags]) > 0
+    ] | order(publishedAt desc)[0...3]{
+      _id,
+      title,
+      slug,
+      excerpt,
+      publishedAt,
+      coverImage
+    }`,
+    { postId: post._id, tags: post.tags },
+  );
 }
 
 export async function generateMetadata({
@@ -56,11 +94,13 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.excerpt,
+    alternates: { canonical: `/blog/${slug}` },
     openGraph: {
       title: post.title,
       description: post.excerpt,
       type: "article",
       images: ["/" + `blog/${slug}/opengraph-image`],
+      publishedTime: post.publishedAt,
     },
   };
 }
@@ -73,20 +113,53 @@ export default async function ArticlePage({
   const { slug } = await params;
   const post = await getPost(slug);
   if (!post) notFound();
+  const relatedPosts = await getRelatedPosts(post);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://digest.thedevblog.tech";
   const shareUrl = `${siteUrl}/blog/${slug}`;
+  const articleContent = post.body ? toPlainText(post.body as never) : "";
+  const authorName = post.author?.name || "methembedev";
+  const authorUrl = post.author?.github || "https://github.com/justcode1105";
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${shareUrl}#article`,
+    headline: post.title,
+    description: post.excerpt,
+    url: shareUrl,
+    mainEntityOfPage: shareUrl,
+    datePublished: post.publishedAt,
+    author: {
+      "@type": "Person",
+      name: authorName,
+      url: authorUrl,
+      description: post.author?.bio,
+    },
+    publisher: { "@id": `${siteUrl}/#organization` },
+  };
 
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto w-full max-w-4xl px-6 pb-20 md:px-10">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+        />
         <article>
           <header className="pb-10 pt-12 text-center md:pt-16">
             <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-[#648c2d]">From the journal</p>
-            <h1 className="mx-auto max-w-3xl text-5xl font-bold leading-[0.98] tracking-[-0.06em] md:text-7xl">
-              {post.title}
-            </h1>
+            <div className="relative mx-auto max-w-3xl">
+              <h1 className="mx-auto max-w-3xl px-14 text-5xl font-bold leading-[0.98] tracking-[-0.06em] md:px-16 md:text-7xl">
+                {post.title}
+              </h1>
+              <div className="absolute right-0 top-0">
+                <NativeShareButton
+                  url={shareUrl}
+                  title={post.title}
+                  text={[post.excerpt, articleContent].filter(Boolean).join("\n\n")}
+                />
+              </div>
+            </div>
             {post.excerpt && (
               <p className="mx-auto mt-7 max-w-2xl text-xl leading-8 text-[#17211b]/65">{post.excerpt}</p>
             )}
@@ -110,12 +183,29 @@ export default async function ArticlePage({
           </div>
 
           <div className="prose mx-auto mt-12 max-w-2xl text-lg text-[#17211b]/80">
-            {post.body ? <PortableText value={post.body as never} /> : <p>New article coming soon.</p>}
+            {post.body ? (
+              <PortableText value={post.body as never} components={portableTextComponents} />
+            ) : (
+              <p>New article coming soon.</p>
+            )}
           </div>
 
+          <FeedbackForm postId={post._id || `demo:${slug}`} />
+          <RelatedPosts posts={relatedPosts} />
+
           <footer className="mx-auto mt-14 flex max-w-2xl items-center justify-between border-t border-[#17211b]/10 pt-7">
-            <p className="font-bold">Share this story</p>
-            <ShareButtons url={shareUrl} title={post.title} />
+            <div>
+              <p className="font-bold">Written by {authorName}</p>
+              {post.author?.bio && (
+                <p className="mt-2 max-w-md text-sm leading-6 text-[#17211b]/65">{post.author.bio}</p>
+              )}
+            </div>
+            <ShareButtons
+              url={shareUrl}
+              title={post.title}
+              excerpt={post.excerpt}
+              content={articleContent}
+            />
           </footer>
         </article>
       </main>

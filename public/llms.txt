@@ -1,0 +1,8 @@
+# The DevBlog
+
+> A technical and creative journal focused on practical ideas, modern web development, and intentional work.
+
+## Stories
+
+- [Make room for better ideas](https://digest.thedevblog.tech/blog/make-room-for-better-ideas)
+- [The quiet advantage of consistency](https://digest.thedevblog.tech/blog/quiet-advantage-of-consistency)

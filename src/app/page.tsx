@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { client } from "../../sanity/lib/client";
 import { urlFor } from "../../sanity/lib/image";
 import { isSanityConfigured } from "../../sanity/env";
-import { SiteHeader } from "@/components/SiteHeader";
+import { Poll } from "@/components/Poll";
 
 type Post = {
   title: string;
@@ -39,12 +39,24 @@ async function getPosts(): Promise<Post[]> {
   );
 }
 
+async function getLatestPollId(): Promise<string | null> {
+  "use cache";
+  cacheLife("max");
+  cacheTag("sanity", "polls");
+
+  if (!isSanityConfigured) return null;
+  const poll = await client.fetch<{ _id: string } | null>(
+    `*[_type == "poll"] | order(_createdAt desc)[0]{_id}`,
+  );
+  return poll?._id ?? null;
+}
+
 export default async function Home() {
   const posts = await getPosts();
+  const pollId = await getLatestPollId();
 
   return (
     <>
-      <SiteHeader />
       <main>
         <section className="mx-auto grid w-full max-w-6xl gap-10 px-6 pb-14 pt-10 md:grid-cols-[1.35fr_.65fr] md:px-10 md:pt-16">
           <div>
@@ -60,6 +72,14 @@ export default async function Home() {
 
         <section id="stories" className="border-t border-[#17211b]/10 py-12">
           <div className="mx-auto w-full max-w-6xl px-6 md:px-10">
+            {pollId && (
+              <div className="mx-auto mb-12 max-w-2xl">
+                <p className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-[#648c2d]">
+                  Community poll
+                </p>
+                <Poll pollId={pollId} />
+              </div>
+            )}
             <div className="mb-8 flex items-end justify-between">
               <h2 className="text-3xl font-bold tracking-[-0.04em]">Latest stories</h2>
               <span className="text-sm text-[#17211b]/55">{posts.length} articles</span>
