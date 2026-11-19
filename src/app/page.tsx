@@ -1,69 +1,101 @@
-import Image from "next/image";
+import Link from "next/link";
+import { cacheLife } from "next/cache";
+import { client } from "../../sanity/lib/client";
+import { urlFor } from "../../sanity/lib/image";
+import { isSanityConfigured } from "../../sanity/env";
+import { SiteHeader } from "@/components/SiteHeader";
 
-export default function Home() {
+type Post = {
+  title: string;
+  slug: { current: string };
+  excerpt?: string;
+  publishedAt?: string;
+  coverImage?: unknown;
+};
+
+const demoPosts: Post[] = [
+  {
+    title: "Make room for better ideas",
+    slug: { current: "make-room-for-better-ideas" },
+    excerpt: "A small field guide to noticing more and creating with intention.",
+    publishedAt: "2026-11-18",
+  },
+  {
+    title: "The quiet advantage of consistency",
+    slug: { current: "quiet-advantage-of-consistency" },
+    excerpt: "Why sustainable creative routines beat dramatic bursts of energy.",
+    publishedAt: "2026-11-10",
+  },
+];
+
+async function getPosts(): Promise<Post[]> {
+  "use cache";
+  cacheLife("hours");
+
+  if (!isSanityConfigured) return demoPosts;
+  return client.fetch(
+    `*[_type == "post"] | order(publishedAt desc)[0...12]{title,slug,excerpt,publishedAt,coverImage}`,
+  );
+}
+
+export default async function Home() {
+  const posts = await getPosts();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      <SiteHeader />
+      <main>
+        <section className="mx-auto grid w-full max-w-6xl gap-10 px-6 pb-14 pt-10 md:grid-cols-[1.35fr_.65fr] md:px-10 md:pt-16">
+          <div>
+            <p className="mb-5 text-sm font-bold uppercase tracking-[0.22em] text-[#648c2d]">Independent journal</p>
+            <h1 className="max-w-3xl text-6xl font-bold leading-[0.92] tracking-[-0.065em] md:text-8xl">
+              Stories worth<br />keeping.
+            </h1>
+          </div>
+          <p className="max-w-sm self-end border-l border-[#17211b]/20 pl-6 text-lg leading-8 text-[#17211b]/70 md:mb-2">
+            Essays on creativity, craft, technology, and the beautifully ordinary.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        </section>
+
+        <section id="stories" className="border-t border-[#17211b]/10 py-12">
+          <div className="mx-auto w-full max-w-6xl px-6 md:px-10">
+            <div className="mb-8 flex items-end justify-between">
+              <h2 className="text-3xl font-bold tracking-[-0.04em]">Latest stories</h2>
+              <span className="text-sm text-[#17211b]/55">{posts.length} articles</span>
+            </div>
+            <div className="grid gap-8 md:grid-cols-2">
+              {posts.map((post, index) => (
+                <Link
+                  href={`/blog/${post.slug.current}`}
+                  key={post.slug.current}
+                  className="group"
+                >
+                  <article>
+                    <div className="mb-5 aspect-[16/10] overflow-hidden rounded-[1.5rem] bg-[#dce3cf]">
+                      {post.coverImage ? (
+                        <img
+                          src={urlFor(post.coverImage).width(1200).height(750).fit("crop").url()}
+                          alt=""
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                        />
+                      ) : (
+                        <div className={`h-full w-full ${index % 2 ? "bg-[#9cbec1]" : "bg-[#c9dc91]"}`} />
+                      )}
+                    </div>
+                    <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#648c2d]">
+                      {post.publishedAt
+                        ? new Date(post.publishedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
+                        : "New story"}
+                    </p>
+                    <h3 className="max-w-xl text-3xl font-bold leading-tight tracking-[-0.045em]">{post.title}</h3>
+                    {post.excerpt && <p className="mt-3 max-w-xl leading-7 text-[#17211b]/65">{post.excerpt}</p>}
+                  </article>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
-    </div>
+    </>
   );
 }
