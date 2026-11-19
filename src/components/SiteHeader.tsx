@@ -14,14 +14,14 @@ export function SiteHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#17211b]/10 bg-[#f7f5ef]/90 backdrop-blur">
+    <header className="sticky top-0 z-50 w-full border-b border-[#0f172a]/10 bg-[#f8fafc]/90 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6 md:px-10">
         <Link
           href="/"
           className="text-xl font-bold tracking-[-0.04em]"
           onClick={() => setIsMobileMenuOpen(false)}
         >
-          The DevBlog<span className="text-[#73a22b]">.</span>
+          The DevBlog<span className="text-[#1d4ed8]">.</span>
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm font-semibold md:flex" aria-label="Primary navigation">
@@ -31,7 +31,7 @@ export function SiteHeader() {
               <Link
                 key={link.name}
                 href={link.href}
-                className={isActive ? "text-[#648c2d]" : "text-[#17211b]/65 transition-colors hover:text-[#17211b]"}
+                className={isActive ? "text-[#2563eb]" : "text-[#0f172a]/65 transition-colors hover:text-[#0f172a]"}
               >
                 {link.name}
               </Link>
@@ -41,7 +41,7 @@ export function SiteHeader() {
 
         <button
           type="button"
-          className="p-2 text-[#17211b] md:hidden"
+          className="p-2 text-[#0f172a] md:hidden"
           onClick={() => setIsMobileMenuOpen((open) => !open)}
           aria-label="Toggle menu"
           aria-expanded={isMobileMenuOpen}
@@ -60,7 +60,7 @@ export function SiteHeader() {
       {isMobileMenuOpen && (
         <nav
           id="mobile-navigation"
-          className="border-t border-[#17211b]/10 bg-[#f7f5ef] px-6 py-4 md:hidden"
+          className="border-t border-[#0f172a]/10 bg-[#f8fafc] px-6 py-4 md:hidden"
           aria-label="Mobile navigation"
         >
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">

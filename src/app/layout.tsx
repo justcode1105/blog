@@ -49,10 +49,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <Suspense
           fallback={
-            <header className="sticky top-0 z-50 w-full border-b border-[#17211b]/10 bg-[#f7f5ef]/90">
+            <header className="sticky top-0 z-50 w-full border-b border-[#0f172a]/10 bg-[#f8fafc]/90">
               <div className="mx-auto flex h-16 w-full max-w-6xl items-center px-6 md:px-10">
                 <span className="text-xl font-bold tracking-[-0.04em]">
-                  The DevBlog<span className="text-[#73a22b]">.</span>
+                  The DevBlog<span className="text-[#1d4ed8]">.</span>
                 </span>
               </div>
             </header>

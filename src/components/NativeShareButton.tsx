@@ -34,7 +34,7 @@ export function NativeShareButton({
     <button
       type="button"
       onClick={shareArticle}
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#17211b]/15 text-[#17211b]/70 transition hover:border-[#17211b] hover:bg-[#17211b] hover:text-white"
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#0f172a]/15 text-[#0f172a]/70 transition hover:border-[#0f172a] hover:bg-[#0f172a] hover:text-white"
       aria-label={copied ? "Article link copied" : "Share article"}
       title={copied ? "Copied" : "Share"}
     >

@@ -27,14 +27,14 @@ export function FeedbackForm({ postId }: { postId: string }) {
 
   if (status === "success") {
     return (
-      <section className="mx-auto mt-12 max-w-2xl rounded-[1.5rem] border border-[#17211b]/10 bg-white/50 p-6 text-center">
+      <section className="mx-auto mt-12 max-w-2xl rounded-[1.5rem] border border-[#0f172a]/10 bg-white/50 p-6 text-center">
         <p className="font-bold">Thank you for your feedback.</p>
       </section>
     );
   }
 
   return (
-    <section className="mx-auto mt-12 max-w-2xl rounded-[1.5rem] border border-[#17211b]/10 bg-white/50 p-6">
+    <section className="mx-auto mt-12 max-w-2xl rounded-[1.5rem] border border-[#0f172a]/10 bg-white/50 p-6">
       <p className="font-bold">Was this article helpful?</p>
       <form onSubmit={submit} className="mt-4">
         <div className="flex gap-2">
@@ -42,7 +42,7 @@ export function FeedbackForm({ postId }: { postId: string }) {
             type="button"
             aria-pressed={helpful === true}
             onClick={() => setHelpful(true)}
-            className={`rounded-full border px-4 py-2 text-sm font-bold transition ${helpful === true ? "border-[#648c2d] bg-[#c9f27b]" : "border-[#17211b]/15 hover:border-[#17211b]"}`}
+            className={`rounded-full border px-4 py-2 text-sm font-bold transition ${helpful === true ? "border-[#2563eb] bg-[#bfdbfe]" : "border-[#0f172a]/15 hover:border-[#0f172a]"}`}
           >
             Yes
           </button>
@@ -50,7 +50,7 @@ export function FeedbackForm({ postId }: { postId: string }) {
             type="button"
             aria-pressed={helpful === false}
             onClick={() => setHelpful(false)}
-            className={`rounded-full border px-4 py-2 text-sm font-bold transition ${helpful === false ? "border-[#648c2d] bg-[#c9f27b]" : "border-[#17211b]/15 hover:border-[#17211b]"}`}
+            className={`rounded-full border px-4 py-2 text-sm font-bold transition ${helpful === false ? "border-[#2563eb] bg-[#bfdbfe]" : "border-[#0f172a]/15 hover:border-[#0f172a]"}`}
           >
             No
           </button>
@@ -63,7 +63,7 @@ export function FeedbackForm({ postId }: { postId: string }) {
               onChange={(event) => setComment(event.target.value)}
               maxLength={2000}
               rows={4}
-              className="mt-2 w-full resize-y rounded-xl border border-[#17211b]/15 bg-[#f7f5ef] px-4 py-3 font-normal outline-none focus:border-[#648c2d]"
+              className="mt-2 w-full resize-y rounded-xl border border-[#0f172a]/15 bg-[#f8fafc] px-4 py-3 font-normal outline-none focus:border-[#2563eb]"
             />
           </label>
         )}
@@ -71,7 +71,7 @@ export function FeedbackForm({ postId }: { postId: string }) {
           <button
             type="submit"
             disabled={status === "submitting"}
-            className="mt-5 rounded-full bg-[#17211b] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+            className="mt-5 rounded-full bg-[#0f172a] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
           >
             {status === "submitting" ? "Sending..." : "Send feedback"}
           </button>

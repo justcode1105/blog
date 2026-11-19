@@ -73,6 +73,31 @@ export const postType = defineType({
             }),
           ],
         },
+        {
+          name: "youtube",
+          title: "YouTube video",
+          type: "object",
+          fields: [
+            defineField({
+              name: "url",
+              title: "YouTube URL",
+              type: "url",
+              description: "Paste a YouTube watch, short, or youtu.be URL.",
+              validation: (rule) =>
+                rule.required().custom((value) => {
+                  if (!value) return true;
+                  try {
+                    const url = new URL(value);
+                    return ["youtube.com", "www.youtube.com", "youtu.be", "www.youtu.be"].includes(url.hostname)
+                      ? true
+                      : "Enter a valid YouTube URL.";
+                  } catch {
+                    return "Enter a valid YouTube URL.";
+                  }
+                }),
+            }),
+          ],
+        },
       ],
     }),
   ],

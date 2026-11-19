@@ -14,7 +14,7 @@ export function ShareButtons({
   content: string;
 }) {
   const iconClass =
-    "flex h-11 w-11 items-center justify-center rounded-full border border-[#17211b]/15 text-sm font-bold transition hover:border-[#17211b] hover:bg-[#17211b] hover:text-white";
+    "flex h-11 w-11 items-center justify-center rounded-full border border-[#0f172a]/15 text-sm font-bold transition hover:border-[#0f172a] hover:bg-[#0f172a] hover:text-white";
   const encodedUrl = encodeURIComponent(url);
   const shareText = [title, excerpt, content].filter(Boolean).join("\n\n");
   const encodedShareText = encodeURIComponent(shareText);

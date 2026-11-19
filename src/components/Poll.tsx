@@ -82,7 +82,7 @@ export function Poll({ pollId }: { pollId: string }) {
   }
 
   if (!poll && !error) {
-    return <div className="h-32 animate-pulse rounded-[1.25rem] bg-[#dce3cf]" />;
+    return <div className="h-32 animate-pulse rounded-[1.25rem] bg-[#dbeafe]" />;
   }
 
   if (!poll) {
@@ -95,7 +95,7 @@ export function Poll({ pollId }: { pollId: string }) {
   );
 
   return (
-    <div className="my-8 rounded-[1.25rem] border border-[#17211b]/10 bg-white/50 p-6">
+    <div className="my-8 rounded-[1.25rem] border border-[#0f172a]/10 bg-white/50 p-6">
       <h3 className="mb-4 text-lg font-bold">{poll.question}</h3>
       <div className="space-y-3">
         {poll.options.map((option) => {
@@ -110,9 +110,9 @@ export function Poll({ pollId }: { pollId: string }) {
                     <span>{option.label}</span>
                     <span>{percentage}%</span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-[#17211b]/10">
+                  <div className="h-2 overflow-hidden rounded-full bg-[#0f172a]/10">
                     <div
-                      className="h-full rounded-full bg-[#648c2d]"
+                      className="h-full rounded-full bg-[#2563eb]"
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
@@ -122,7 +122,7 @@ export function Poll({ pollId }: { pollId: string }) {
                   type="button"
                   onClick={() => handleVote(option._key)}
                   disabled={isSubmitting}
-                  className="w-full rounded-xl border border-[#17211b]/15 px-4 py-3 text-left font-semibold transition hover:border-[#648c2d] hover:bg-[#c9f27b]/30 disabled:opacity-50"
+                  className="w-full rounded-xl border border-[#0f172a]/15 px-4 py-3 text-left font-semibold transition hover:border-[#2563eb] hover:bg-[#bfdbfe]/30 disabled:opacity-50"
                 >
                   {option.label}
                 </button>
@@ -132,7 +132,7 @@ export function Poll({ pollId }: { pollId: string }) {
         })}
       </div>
       {hasVoted && (
-        <p className="mt-4 text-center text-xs font-semibold text-[#17211b]/55">
+        <p className="mt-4 text-center text-xs font-semibold text-[#0f172a]/55">
           Total votes: {totalVotes}
         </p>
       )}

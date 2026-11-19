@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f5ef;
-  --foreground: #17211b;
+  --background: #f8fafc;
+  --foreground: #0f172a;
 }
 
 @theme inline {
@@ -29,8 +29,8 @@ a {
 }
 
 ::selection {
-  background: #c9f27b;
-  color: #17211b;
+  background: #bfdbfe;
+  color: #0f172a;
 }
 
 .prose p {

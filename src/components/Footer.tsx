@@ -13,14 +13,14 @@ export async function Footer() {
   const currentYear = await getCurrentYear();
 
   return (
-    <footer className="mt-auto border-t border-[#17211b]/10 bg-[#eeece4]">
+    <footer className="mt-auto border-t border-[#0f172a]/10 bg-[#eff6ff]">
       <div className="mx-auto w-full max-w-6xl px-6 py-12 md:px-10">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-4">
           <div>
             <Link href="/" className="text-xl font-bold tracking-[-0.04em]">
-              The DevBlog<span className="text-[#73a22b]">.</span>
+              The DevBlog<span className="text-[#1d4ed8]">.</span>
             </Link>
-            <p className="mt-4 max-w-xs text-sm leading-6 text-[#17211b]/60">
+            <p className="mt-4 max-w-xs text-sm leading-6 text-[#0f172a]/60">
               Independent notes on creativity, craft, technology, and the beautifully ordinary.
             </p>
           </div>
@@ -28,19 +28,19 @@ export async function Footer() {
           <div>
             <h2 className="text-sm font-bold uppercase tracking-[0.16em]">Explore</h2>
             <ul className="mt-4 space-y-2">
-              <li><Link href="/" className="text-sm text-[#17211b]/65 hover:text-[#17211b]">Home</Link></li>
-              <li><Link href="/about" className="text-sm text-[#17211b]/65 hover:text-[#17211b]">About</Link></li>
-              <li><Link href="/topics" className="text-sm text-[#17211b]/65 hover:text-[#17211b]">Topics</Link></li>
-              <li><Link href="/contact" className="text-sm text-[#17211b]/65 hover:text-[#17211b]">Contact</Link></li>
+              <li><Link href="/" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Home</Link></li>
+              <li><Link href="/about" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">About</Link></li>
+              <li><Link href="/topics" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Topics</Link></li>
+              <li><Link href="/contact" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Contact</Link></li>
             </ul>
           </div>
 
           <div>
             <h2 className="text-sm font-bold uppercase tracking-[0.16em]">Legal</h2>
             <ul className="mt-4 space-y-2">
-              <li><Link href="/privacy" className="text-sm text-[#17211b]/65 hover:text-[#17211b]">Privacy Policy</Link></li>
-              <li><Link href="/terms" className="text-sm text-[#17211b]/65 hover:text-[#17211b]">Terms of Service</Link></li>
-              <li><Link href="/cookie-policy" className="text-sm text-[#17211b]/65 hover:text-[#17211b]">Cookie Policy</Link></li>
+              <li><Link href="/privacy" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Terms of Service</Link></li>
+              <li><Link href="/cookie-policy" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Cookie Policy</Link></li>
             </ul>
           </div>
 
@@ -52,7 +52,7 @@ export async function Footer() {
                   href="https://github.com/justcode1105"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm text-[#17211b]/65 hover:text-[#17211b]"
+                  className="inline-flex items-center gap-2 text-sm text-[#0f172a]/65 hover:text-[#0f172a]"
                   aria-label="Visit The DevBlog on GitHub"
                 >
                   <GitHubIcon className="h-4 w-4" />
@@ -63,7 +63,7 @@ export async function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between border-t border-[#17211b]/10 pt-8 text-sm text-[#17211b]/50 md:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between border-t border-[#0f172a]/10 pt-8 text-sm text-[#0f172a]/50 md:flex-row">
           <p>&copy; {currentYear} The DevBlog. All rights reserved.</p>
           <p className="mt-3 md:mt-0">Built with Next.js &amp; Sanity.</p>
         </div>

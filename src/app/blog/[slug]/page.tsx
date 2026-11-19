@@ -147,7 +147,7 @@ export default async function ArticlePage({
         />
         <article>
           <header className="pb-10 pt-12 text-center md:pt-16">
-            <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-[#648c2d]">From the journal</p>
+            <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-[#2563eb]">From the journal</p>
             <div className="relative mx-auto max-w-3xl">
               <h1 className="mx-auto max-w-3xl px-14 text-5xl font-bold leading-[0.98] tracking-[-0.06em] md:px-16 md:text-7xl">
                 {post.title}
@@ -161,16 +161,16 @@ export default async function ArticlePage({
               </div>
             </div>
             {post.excerpt && (
-              <p className="mx-auto mt-7 max-w-2xl text-xl leading-8 text-[#17211b]/65">{post.excerpt}</p>
+              <p className="mx-auto mt-7 max-w-2xl text-xl leading-8 text-[#0f172a]/65">{post.excerpt}</p>
             )}
             {post.publishedAt && (
-              <p className="mt-6 text-sm font-semibold text-[#17211b]/45">
+              <p className="mt-6 text-sm font-semibold text-[#0f172a]/45">
                 {new Date(post.publishedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
               </p>
             )}
           </header>
 
-          <div className="aspect-[16/9] overflow-hidden rounded-[2rem] bg-[#dce3cf]">
+          <div className="aspect-[16/9] overflow-hidden rounded-[2rem] bg-[#dbeafe]">
             {post.coverImage ? (
               <img
                 src={urlFor(post.coverImage).width(1600).height(900).fit("crop").url()}
@@ -178,11 +178,11 @@ export default async function ArticlePage({
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="h-full w-full bg-[linear-gradient(135deg,#c9dc91_0%,#9cbec1_100%)]" />
+              <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
             )}
           </div>
 
-          <div className="prose mx-auto mt-12 max-w-2xl text-lg text-[#17211b]/80">
+          <div className="prose mx-auto mt-12 max-w-2xl text-lg text-[#0f172a]/80">
             {post.body ? (
               <PortableText value={post.body as never} components={portableTextComponents} />
             ) : (
@@ -193,11 +193,11 @@ export default async function ArticlePage({
           <FeedbackForm postId={post._id || `demo:${slug}`} />
           <RelatedPosts posts={relatedPosts} />
 
-          <footer className="mx-auto mt-14 flex max-w-2xl items-center justify-between border-t border-[#17211b]/10 pt-7">
+          <footer className="mx-auto mt-14 flex max-w-2xl items-center justify-between border-t border-[#0f172a]/10 pt-7">
             <div>
               <p className="font-bold">Written by {authorName}</p>
               {post.author?.bio && (
-                <p className="mt-2 max-w-md text-sm leading-6 text-[#17211b]/65">{post.author.bio}</p>
+                <p className="mt-2 max-w-md text-sm leading-6 text-[#0f172a]/65">{post.author.bio}</p>
               )}
             </div>
             <ShareButtons

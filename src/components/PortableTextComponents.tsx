@@ -1,6 +1,27 @@
 import type { PortableTextComponents } from "@portabletext/react";
 import { urlFor } from "../../sanity/lib/image";
 
+function getYouTubeEmbedUrl(value: { url?: string }) {
+  if (!value.url) return null;
+
+  try {
+    const url = new URL(value.url);
+    let videoId = "";
+
+    if (url.hostname === "youtu.be" || url.hostname === "www.youtu.be") {
+      videoId = url.pathname.slice(1);
+    } else if (url.hostname === "youtube.com" || url.hostname === "www.youtube.com") {
+      videoId = url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).pop() || "";
+    }
+
+    return /^[\w-]{11}$/.test(videoId)
+      ? `https://www.youtube-nocookie.com/embed/${videoId}`
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export const portableTextComponents: PortableTextComponents = {
   types: {
     image: ({ value }) => {
@@ -14,10 +35,32 @@ export const portableTextComponents: PortableTextComponents = {
             className="w-full rounded-[1.25rem]"
           />
           {value.caption && (
-            <figcaption className="mt-3 text-center text-sm text-[#17211b]/55">
+            <figcaption className="mt-3 text-center text-sm text-[#0f172a]/55">
               {value.caption}
             </figcaption>
           )}
+        </figure>
+      );
+    },
+    youtube: ({ value }) => {
+      const embedUrl = getYouTubeEmbedUrl(value);
+      if (!embedUrl) return null;
+
+      return (
+        <figure className="my-10">
+          <div className="aspect-video overflow-hidden rounded-[1.25rem] bg-[#dbeafe]">
+            <iframe
+              className="h-full w-full"
+              src={embedUrl}
+              title="YouTube video"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          </div>
+          <figcaption className="mt-3 text-center text-sm text-[#0f172a]/55">
+            Watch on YouTube
+          </figcaption>
         </figure>
       );
     },
