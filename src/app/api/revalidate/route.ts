@@ -8,7 +8,9 @@ type SanityWebhookPayload = {
 };
 
 export async function POST(request: NextRequest) {
-  const secret = process.env.SANITY_WEBHOOK_SECRET;
+  const secret =
+    process.env.SANITY_WEBHOOK_SECRET ||
+    process.env.SANITY_REVALIDATE_SECRET;
   if (!secret) {
     return NextResponse.json(
       { error: "SANITY_WEBHOOK_SECRET is not configured" },

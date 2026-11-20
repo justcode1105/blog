@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import { client } from "../../sanity/lib/client";
 import { isSanityConfigured } from "../../sanity/env";
 
@@ -13,6 +14,10 @@ const demoPosts: SitemapPost[] = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  cacheLife({ revalidate: 120, expire: 300 });
+  cacheTag("sanity", "posts");
+
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://digest.thedevblog.tech";
   const posts = isSanityConfigured
     ? await client.fetch<SitemapPost[]>(

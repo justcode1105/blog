@@ -55,7 +55,7 @@ const demoPosts: Post[] = [
 
 async function getPosts(): Promise<Post[]> {
   "use cache";
-  cacheLife("max");
+  cacheLife({ revalidate: 120, expire: 300 });
   cacheTag("sanity", "posts");
 
   if (!isSanityConfigured) return demoPosts;

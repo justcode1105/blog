@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { cacheLife, cacheTag } from "next/cache";
 import { client } from "../../../../sanity/lib/client";
 import { isSanityConfigured } from "../../../../sanity/env";
 
@@ -10,6 +11,10 @@ export default async function Image({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  "use cache";
+  cacheLife({ revalidate: 120, expire: 300 });
+  cacheTag("sanity", "posts");
+
   const { slug } = await params;
   let title = "Stories worth keeping.";
 

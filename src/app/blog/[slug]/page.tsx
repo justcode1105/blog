@@ -47,7 +47,7 @@ const demoPost: Post = {
 
 async function getPost(slug: string): Promise<Post | null> {
   "use cache";
-  cacheLife("max");
+  cacheLife({ revalidate: 120, expire: 300 });
   cacheTag("sanity", "posts", `post:${slug}`);
 
   if (!isSanityConfigured) {
@@ -63,7 +63,7 @@ async function getPost(slug: string): Promise<Post | null> {
 
 async function getRelatedPosts(post: Post): Promise<RelatedPost[]> {
   "use cache";
-  cacheLife("max");
+  cacheLife({ revalidate: 120, expire: 300 });
   cacheTag("sanity", "posts");
 
   if (!isSanityConfigured || !post._id || !post.tags?.length) return [];
