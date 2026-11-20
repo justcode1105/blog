@@ -20,6 +20,8 @@ export function ShareButtons({
   const encodedShareText = encodeURIComponent(shareText);
   const excerptText = [title, excerpt].filter(Boolean).join("\n\n");
   const encodedExcerptText = encodeURIComponent(excerptText);
+  const whatsappText = `*${title}*\n\nI just read this interesting article on The Dev Digest. Check it out:\n\n${url}`;
+  const encodedWhatsappText = encodeURIComponent(whatsappText);
 
   return (
     <div className="flex items-center gap-2" aria-label="Share this article">
@@ -45,7 +47,7 @@ export function ShareButtons({
         aria-label="Share on LinkedIn"
       ><LinkedInIcon className="h-4 w-4" /></a>
       <a
-        href={`https://wa.me/?text=${encodedShareText}%20${encodedUrl}`}
+        href={`https://wa.me/?text=${encodedWhatsappText}`}
         target="_blank"
         rel="noopener noreferrer"
         className={iconClass}

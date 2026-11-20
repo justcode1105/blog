@@ -92,6 +92,15 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getPost(slug);
   if (!post) return {};
+  const imageUrl = post.coverImage
+    ? urlFor(post.coverImage)
+        .width(1200)
+        .height(630)
+        .fit("crop")
+        .quality(80)
+        .url()
+    : `/${`blog/${slug}/opengraph-image`}`;
+
   return {
     title: post.title,
     description: post.excerpt,
@@ -100,7 +109,14 @@ export async function generateMetadata({
       title: post.title,
       description: post.excerpt,
       type: "article",
-      images: ["/" + `blog/${slug}/opengraph-image`],
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          alt: post.title,
+        },
+      ],
       publishedTime: post.publishedAt,
     },
   };
