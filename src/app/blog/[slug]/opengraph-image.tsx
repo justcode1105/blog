@@ -24,8 +24,6 @@ export default async function Image({
       { slug },
     );
     if (post?.title) title = post.title;
-  } else if (slug === "make-room-for-better-ideas") {
-    title = "Make room for better ideas";
   }
 
   return new ImageResponse(

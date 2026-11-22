@@ -14,15 +14,18 @@ export function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
   if (!posts.length) return null;
 
   return (
-    <section className="mx-auto mt-16 max-w-5xl border-t border-[#0f172a]/10 pt-10">
-      <h2 className="mb-7 text-3xl font-bold tracking-[-0.04em]">Related stories</h2>
-      <div className="grid gap-7 md:grid-cols-3">
+    <aside className="lg:border-l lg:border-[#0f172a]/10 lg:pl-7">
+      <div className="lg:sticky lg:top-24">
+        <h2 className="mb-5 border-b-2 border-[#0f172a] pb-3 text-xl font-bold tracking-[-0.035em]">
+          Your next read
+        </h2>
+        <div className="grid gap-5">
         {posts.map((post) => (
           <Link key={post._id} href={`/blog/${post.slug.current}`} className="group">
-            <div className="mb-4 aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-[#dbeafe]">
+            <div className="mb-3 aspect-[16/9] overflow-hidden rounded-xl bg-[#dbeafe]">
               {post.coverImage ? (
                 <img
-                  src={urlFor(post.coverImage).width(900).height(560).fit("crop").url()}
+                  src={urlFor(post.coverImage).width(560).height(315).fit("crop").url()}
                   alt=""
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
                 />
@@ -30,13 +33,14 @@ export function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
                 <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
               )}
             </div>
-            <h3 className="text-xl font-bold leading-tight">{post.title}</h3>
+            <h3 className="text-base font-bold leading-5 transition group-hover:text-[#2563eb]">{post.title}</h3>
             {post.excerpt && (
-              <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#0f172a]/65">{post.excerpt}</p>
+              <p className="mt-2 line-clamp-2 text-xs leading-5 text-[#0f172a]/65">{post.excerpt}</p>
             )}
           </Link>
         ))}
+        </div>
       </div>
-    </section>
+    </aside>
   );
 }

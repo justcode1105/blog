@@ -1,5 +1,14 @@
 import type { PortableTextComponents } from "@portabletext/react";
+import { toPlainText } from "@portabletext/react";
 import { urlFor } from "../../sanity/lib/image";
+
+function headingId(children: React.ReactNode) {
+  const text = toPlainText([{ _type: "block", children: children as never }] as never);
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
 
 function getYouTubeEmbedUrl(value: { url?: string }) {
   if (!value.url) return null;
@@ -23,6 +32,23 @@ function getYouTubeEmbedUrl(value: { url?: string }) {
 }
 
 export const portableTextComponents: PortableTextComponents = {
+  block: {
+    h2: ({ children }) => (
+      <h2 id={headingId(children)} className="scroll-mt-24 font-bold">
+        {children}
+      </h2>
+    ),
+    h3: ({ children }) => (
+      <h3 id={headingId(children)} className="scroll-mt-24 font-bold">
+        {children}
+      </h3>
+    ),
+    h4: ({ children }) => (
+      <h4 id={headingId(children)} className="scroll-mt-24 font-bold">
+        {children}
+      </h4>
+    ),
+  },
   types: {
     image: ({ value }) => {
       if (!value?.asset?._ref) return null;

@@ -10,7 +10,8 @@ export function SiteHeader() {
 
   const navLinks = [
     { name: "Home", href: "/" },
-    { name: "Stories", href: "/#latest" },
+    { name: "Stories", href: "/latest" },
+    { name: "Categories", href: "/topics" },
   ];
 
   return (
@@ -26,7 +27,14 @@ export function SiteHeader() {
 
         <nav className="hidden items-center gap-6 text-sm font-semibold md:flex" aria-label="Primary navigation">
           {navLinks.map((link) => {
-            const isActive = link.href === "/" ? pathname === "/" : pathname.startsWith("/blog");
+            const isActive =
+              link.href === "/"
+                ? pathname === "/"
+                : link.href === "/topics"
+                  ? pathname.startsWith("/topics")
+                  : link.href === "/latest"
+                    ? pathname === "/latest" || pathname.startsWith("/blog")
+                    : pathname.startsWith(link.href);
             return (
               <Link
                 key={link.name}
@@ -37,6 +45,25 @@ export function SiteHeader() {
               </Link>
             );
           })}
+          <form action="/search" method="get" role="search" className="relative">
+            <label htmlFor="desktop-article-search" className="sr-only">Search articles</label>
+            <input
+              id="desktop-article-search"
+              name="q"
+              type="search"
+              placeholder="Search articles"
+              className="h-10 w-44 rounded-full border border-[#0f172a]/15 bg-white px-4 pr-10 text-sm font-normal outline-none transition placeholder:text-[#0f172a]/40 focus:w-52 focus:border-[#2563eb]"
+            />
+            <button
+              type="submit"
+              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#0f172a]/55 transition hover:text-[#2563eb]"
+              aria-label="Submit article search"
+            >
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m21 21-4.35-4.35m1.35-5.15a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" />
+              </svg>
+            </button>
+          </form>
         </nav>
 
         <button
@@ -74,6 +101,25 @@ export function SiteHeader() {
                 {link.name}
               </Link>
             ))}
+            <form action="/search" method="get" role="search" className="relative mt-1">
+              <label htmlFor="mobile-article-search" className="sr-only">Search articles</label>
+              <input
+                id="mobile-article-search"
+                name="q"
+                type="search"
+                placeholder="Search articles"
+                className="h-11 w-full rounded-full border border-[#0f172a]/15 bg-white px-4 pr-12 text-sm outline-none focus:border-[#2563eb]"
+              />
+              <button
+                type="submit"
+                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[#0f172a]/55"
+                aria-label="Submit article search"
+              >
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m21 21-4.35-4.35m1.35-5.15a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" />
+                </svg>
+              </button>
+            </form>
           </div>
         </nav>
       )}

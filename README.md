@@ -31,3 +31,22 @@ Create a Sanity webhook that sends post changes to:
 Set `SANITY_WEBHOOK_SECRET` in Vercel to the same secret configured in Sanity.
 `SANITY_REVALIDATE_SECRET` is also accepted for existing deployments. The webhook
 URL must end in `/api/revalidate` with no trailing slash and should return `200`.
+
+## Android TWA and Google Play
+
+The web app is installable and exposes:
+
+- Manifest: `/manifest.webmanifest`
+- Service worker: `/sw.js`
+- Digital Asset Links: `/.well-known/assetlinks.json`
+
+Set these deployment environment variables after generating the Android package:
+
+```text
+ANDROID_PACKAGE_NAME=tech.thedevblog.digest
+ANDROID_SHA256_CERT_FINGERPRINTS=<SHA-256 fingerprint(s)>
+```
+
+`ANDROID_SHA256_CERT_FINGERPRINTS` accepts a comma-separated list. Use
+uppercase colon-separated SHA-256 values from the Play Console app signing
+certificate and upload certificate. Include both when they differ.

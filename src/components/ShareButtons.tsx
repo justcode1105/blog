@@ -6,27 +6,23 @@ export function ShareButtons({
   url,
   title,
   excerpt,
-  content,
 }: {
   url: string;
   title: string;
   excerpt?: string;
-  content: string;
 }) {
   const iconClass =
     "flex h-11 w-11 items-center justify-center rounded-full border border-[#0f172a]/15 text-sm font-bold transition hover:border-[#0f172a] hover:bg-[#0f172a] hover:text-white";
   const encodedUrl = encodeURIComponent(url);
-  const shareText = [title, excerpt, content].filter(Boolean).join("\n\n");
-  const encodedShareText = encodeURIComponent(shareText);
-  const excerptText = [title, excerpt].filter(Boolean).join("\n\n");
+  const excerptText = [title, excerpt].filter(Boolean).join(" — ");
   const encodedExcerptText = encodeURIComponent(excerptText);
-  const whatsappText = `*${title}*\n\nI just read this interesting article on The Dev Digest. Check it out:\n\n${url}`;
+  const whatsappText = [title, excerpt, url].filter(Boolean).join("\n\n");
   const encodedWhatsappText = encodeURIComponent(whatsappText);
 
   return (
     <div className="flex items-center gap-2" aria-label="Share this article">
       <a
-        href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedShareText}`}
+        href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodeURIComponent(excerptText)}`}
         target="_blank"
         rel="noopener noreferrer"
         className={iconClass}

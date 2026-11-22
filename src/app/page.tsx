@@ -15,50 +15,12 @@ type Post = {
   views?: number;
 };
 
-const demoPosts: Post[] = [
-  {
-    title: "Make room for better ideas",
-    slug: { current: "make-room-for-better-ideas" },
-    excerpt: "A small field guide to noticing more and creating with intention.",
-    publishedAt: "2026-11-18",
-    tags: ["Ideas", "Creativity"],
-  },
-  {
-    title: "The quiet advantage of consistency",
-    slug: { current: "quiet-advantage-of-consistency" },
-    excerpt: "Why sustainable creative routines beat dramatic bursts of energy.",
-    publishedAt: "2026-11-10",
-    tags: ["Work", "Habits"],
-  },
-  {
-    title: "What thoughtful technology looks like in practice",
-    slug: { current: "thoughtful-technology-in-practice" },
-    excerpt: "The small decisions that make digital tools feel more human.",
-    publishedAt: "2026-11-06",
-    tags: ["Technology"],
-  },
-  {
-    title: "A better way to begin difficult work",
-    slug: { current: "better-way-to-begin-difficult-work" },
-    excerpt: "Start with a useful question, not a perfect plan.",
-    publishedAt: "2026-11-02",
-    tags: ["Work", "Ideas"],
-  },
-  {
-    title: "Notes from a slower internet",
-    slug: { current: "notes-from-a-slower-internet" },
-    excerpt: "How a little less urgency can create room for better thinking.",
-    publishedAt: "2026-10-28",
-    tags: ["Culture"],
-  },
-];
-
 async function getPosts(): Promise<Post[]> {
   "use cache";
   cacheLife({ revalidate: 120, expire: 300 });
   cacheTag("sanity", "posts");
 
-  if (!isSanityConfigured) return demoPosts;
+  if (!isSanityConfigured) return [];
   return client.fetch(
     `*[_type == "post"] | order(publishedAt desc)[0...12]{title,slug,excerpt,publishedAt,coverImage,tags,views}`,
   );
@@ -110,9 +72,9 @@ export default async function Home() {
       <div className="border-b border-[#0f172a]/10 bg-[#0f172a] text-white">
         <nav className="mx-auto flex w-full max-w-6xl items-center gap-6 overflow-x-auto px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] md:px-10" aria-label="News sections">
           <span className="text-[#93c5fd]">The DevBlog News</span>
-          <a href="#latest" className="whitespace-nowrap text-white/70 transition hover:text-white">Latest</a>
-          <a href="#trending" className="whitespace-nowrap text-white/70 transition hover:text-white">Trending</a>
-          <a href="#more-stories" className="whitespace-nowrap text-white/70 transition hover:text-white">More stories</a>
+          <Link href="/latest" className="whitespace-nowrap text-white/70 transition hover:text-white">Latest</Link>
+          <Link href="/trending" className="whitespace-nowrap text-white/70 transition hover:text-white">Trending</Link>
+          <Link href="/more-stories" className="whitespace-nowrap text-white/70 transition hover:text-white">More stories</Link>
         </nav>
       </div>
 

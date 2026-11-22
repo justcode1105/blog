@@ -18,10 +18,18 @@ type Post = {
   _id?: string;
   title: string;
   excerpt?: string;
+  tldr?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  keywords?: string[];
   publishedAt?: string;
   coverImage?: unknown;
   tags?: string[];
-  body?: React.ReactNode;
+  body?: Array<{
+    _type?: string;
+    style?: string;
+    children?: Array<{ text?: string }>;
+  }>;
   author?: {
     name?: string;
     bio?: string;
@@ -29,36 +37,17 @@ type Post = {
   };
 };
 
-const demoPost: Post = {
-  title: "Make room for better ideas",
-  excerpt: "A small field guide to noticing more and creating with intention.",
-  publishedAt: "2026-11-18",
-  author: {
-    name: "methembedev",
-    bio: "Creator of The DevBlog, sharing practical notes on creativity, craft, and modern technology.",
-    github: "https://github.com/justcode1105",
-  },
-  body: [
-    { _key: "1", _type: "block", style: "normal", children: [{ _type: "span", text: "Good ideas rarely arrive because we demand them. They tend to appear at the edge of attention—during a walk, in the pause before a meeting, or while an entirely ordinary task gives the mind enough room to wander." }] },
-    { _key: "2", _type: "block", style: "h2", children: [{ _type: "span", text: "How do you make room for better ideas?" }] },
-    { _key: "3", _type: "block", style: "normal", children: [{ _type: "span", text: "The strongest creative routines are not always the most ambitious ones. Often, they begin by protecting a small amount of unclaimed time. Keep a notebook nearby. Take the slower route. Begin before you feel ready." }] },
-  ] as unknown as React.ReactNode,
-};
-
 async function getPost(slug: string): Promise<Post | null> {
   "use cache";
   cacheLife({ revalidate: 120, expire: 300 });
   cacheTag("sanity", "posts", `post:${slug}`);
 
-  if (!isSanityConfigured) {
-    return slug === "make-room-for-better-ideas" ? demoPost : null;
-  }
+  if (!isSanityConfigured) return null;
   const post = await client.fetch<Post | null>(
-    `*[_type == "post" && slug.current == $slug][0]{_id,title,excerpt,publishedAt,coverImage,tags,body,author->{name,bio,github}}`,
+    `*[_type == "post" && slug.current == $slug][0]{_id,title,excerpt,tldr,seoTitle,seoDescription,keywords,publishedAt,coverImage,tags,body,author->{name,bio,github}}`,
     { slug },
   );
-  if (post) return post;
-  return slug === "make-room-for-better-ideas" ? demoPost : null;
+  return post;
 }
 
 async function getRelatedPosts(post: Post): Promise<RelatedPost[]> {
@@ -66,13 +55,15 @@ async function getRelatedPosts(post: Post): Promise<RelatedPost[]> {
   cacheLife({ revalidate: 120, expire: 300 });
   cacheTag("sanity", "posts");
 
-  if (!isSanityConfigured || !post._id || !post.tags?.length) return [];
-  return client.fetch<RelatedPost[]>(
+  if (!isSanityConfigured) return [];
+  if (!post._id) return [];
+  const related = post.tags?.length
+    ? await client.fetch<RelatedPost[]>(
     `*[
       _type == "post" &&
       _id != $postId &&
       count(tags[@ in $tags]) > 0
-    ] | order(publishedAt desc)[0...3]{
+    ] | order(publishedAt desc)[0...5]{
       _id,
       title,
       slug,
@@ -81,7 +72,48 @@ async function getRelatedPosts(post: Post): Promise<RelatedPost[]> {
       coverImage
     }`,
     { postId: post._id, tags: post.tags },
+    )
+    : [];
+  if (related.length) return related;
+  return client.fetch<RelatedPost[]>(
+    `*[_type == "post" && _id != $postId] | order(publishedAt desc)[0...5]{
+      _id,title,slug,excerpt,publishedAt,coverImage
+    }`,
+    { postId: post._id },
   );
+}
+
+function getQuestionAnswers(body: Post["body"]) {
+  if (!body) return [];
+
+  const questions: Array<{ question: string; answer: string }> = [];
+  for (let index = 0; index < body.length; index += 1) {
+    const block = body[index];
+    if (
+      block._type !== "block" ||
+      !["h2", "h3"].includes(block.style || "") ||
+      !block.children
+    ) {
+      continue;
+    }
+
+    const question = block.children.map((child) => child.text || "").join("").trim();
+    if (!question.endsWith("?")) continue;
+
+    for (let nextIndex = index + 1; nextIndex < body.length; nextIndex += 1) {
+      const answerBlock = body[nextIndex];
+      if (answerBlock._type !== "block") continue;
+      if (["h2", "h3", "h4"].includes(answerBlock.style || "")) break;
+      if (!answerBlock.children) continue;
+
+      const answer = answerBlock.children.map((child) => child.text || "").join("").trim();
+      if (answer) {
+        questions.push({ question, answer });
+        break;
+      }
+    }
+  }
+  return questions.slice(0, 10);
 }
 
 export async function generateMetadata({
@@ -92,6 +124,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getPost(slug);
   if (!post) return {};
+  const title = post.seoTitle || post.title;
+  const description =
+    post.seoDescription ||
+    post.tldr ||
+    post.excerpt ||
+    `Read ${post.title} on The DevBlog.`;
   const imageUrl = post.coverImage
     ? urlFor(post.coverImage)
         .width(1200)
@@ -102,12 +140,13 @@ export async function generateMetadata({
     : `/${`blog/${slug}/opengraph-image`}`;
 
   return {
-    title: post.title,
-    description: post.excerpt,
+    title,
+    description,
+    keywords: post.keywords,
     alternates: { canonical: `/blog/${slug}` },
     openGraph: {
-      title: post.title,
-      description: post.excerpt,
+      title,
+      description,
       type: "article",
       images: [
         {
@@ -118,6 +157,15 @@ export async function generateMetadata({
         },
       ],
       publishedTime: post.publishedAt,
+      modifiedTime: post.publishedAt,
+      section: post.tags?.[0],
+      tags: post.tags,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [imageUrl],
     },
   };
 }
@@ -137,6 +185,10 @@ export default async function ArticlePage({
   const articleContent = post.body ? toPlainText(post.body as never) : "";
   const authorName = post.author?.name || "methembedev";
   const authorUrl = post.author?.github || "https://github.com/justcode1105";
+  const questionAnswers = getQuestionAnswers(post.body);
+  const articleImage = post.coverImage
+    ? urlFor(post.coverImage).width(1200).height(630).fit("crop").quality(80).url()
+    : `${siteUrl}/icon-512x512.png`;
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -146,6 +198,11 @@ export default async function ArticlePage({
     url: shareUrl,
     mainEntityOfPage: shareUrl,
     datePublished: post.publishedAt,
+    dateModified: post.publishedAt,
+    keywords: post.keywords?.join(", "),
+    articleSection: post.tags?.[0],
+    wordCount: articleContent ? articleContent.split(/\s+/).filter(Boolean).length : undefined,
+    image: articleImage,
     author: {
       "@type": "Person",
       name: authorName,
@@ -154,14 +211,62 @@ export default async function ArticlePage({
     },
     publisher: { "@id": `${siteUrl}/#organization` },
   };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: siteUrl,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Articles",
+        item: `${siteUrl}/latest`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: post.title,
+        item: shareUrl,
+      },
+    ],
+  };
+  const faqSchema = questionAnswers.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: questionAnswers.map(({ question, answer }) => ({
+          "@type": "Question",
+          name: question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: answer,
+          },
+        })),
+      }
+    : null;
 
   return (
     <>
-      <main className="mx-auto w-full max-w-4xl px-6 pb-20 md:px-10">
+      <main className="mx-auto w-full max-w-6xl px-6 pb-20 md:px-10">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        />
+        {faqSchema && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+          />
+        )}
         <article>
           <header className="pb-10 pt-12 text-center md:pt-16">
             <div className="relative mx-auto max-w-3xl">
@@ -172,12 +277,18 @@ export default async function ArticlePage({
                 <NativeShareButton
                   url={shareUrl}
                   title={post.title}
-                  text={[post.excerpt, articleContent].filter(Boolean).join("\n\n")}
+                  text={post.tldr || post.excerpt || `Read ${post.title} on The DevBlog`}
                 />
               </div>
             </div>
             {post.excerpt && (
               <p className="mx-auto mt-7 max-w-2xl text-xl leading-8 text-[#0f172a]/65">{post.excerpt}</p>
+            )}
+            {post.tldr && (
+              <aside className="mx-auto mt-8 max-w-2xl rounded-2xl border border-[#2563eb]/20 bg-[#eff6ff] px-6 py-5 text-left">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#2563eb]">TL;DR</p>
+                <p className="mt-2 text-base leading-7 text-[#0f172a]/75">{post.tldr}</p>
+              </aside>
             )}
             {post.publishedAt && (
               <p className="mt-6 text-sm font-semibold text-[#0f172a]/45">
@@ -186,44 +297,48 @@ export default async function ArticlePage({
             )}
           </header>
 
-          <div className="aspect-[16/9] overflow-hidden rounded-[2rem] bg-[#dbeafe]">
-            {post.coverImage ? (
-              <img
-                src={urlFor(post.coverImage).width(1600).height(900).fit("crop").url()}
-                alt=""
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
-            )}
-          </div>
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,720px)_280px] lg:justify-between">
+            <div className="min-w-0">
+              <div className="aspect-[16/9] overflow-hidden rounded-[2rem] bg-[#dbeafe]">
+                {post.coverImage ? (
+                  <img
+                    src={urlFor(post.coverImage).width(1600).height(900).fit("crop").url()}
+                    alt={post.title}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
+                )}
+              </div>
 
-          <div className="prose mx-auto mt-12 max-w-2xl text-lg text-[#0f172a]/80">
-            {post.body ? (
-              <PortableText value={post.body as never} components={portableTextComponents} />
-            ) : (
-              <p>New article coming soon.</p>
-            )}
-          </div>
+              <div className="prose mx-auto mt-12 max-w-2xl text-lg text-[#0f172a]/80">
+                {post.body ? (
+                  <PortableText value={post.body as never} components={portableTextComponents} />
+                ) : (
+                  <p>New article coming soon.</p>
+                )}
+              </div>
 
-          <FeedbackForm postId={post._id || `demo:${slug}`} />
-          {isSanityConfigured && process.env.SANITY_API_WRITE_TOKEN && <ViewTracker slug={slug} />}
-          <RelatedPosts posts={relatedPosts} />
+              <FeedbackForm postId={post._id || `article:${slug}`} />
+              {isSanityConfigured && process.env.SANITY_API_WRITE_TOKEN && <ViewTracker slug={slug} />}
 
-          <footer className="mx-auto mt-14 flex max-w-2xl items-center justify-between border-t border-[#0f172a]/10 pt-7">
-            <div>
-              <p className="font-bold">Written by {authorName}</p>
-              {post.author?.bio && (
-                <p className="mt-2 max-w-md text-sm leading-6 text-[#0f172a]/65">{post.author.bio}</p>
-              )}
+              <footer className="mx-auto mt-14 flex max-w-2xl items-center justify-between border-t border-[#0f172a]/10 pt-7">
+                <div>
+                  <p className="font-bold">Written by {authorName}</p>
+                  {post.author?.bio && (
+                    <p className="mt-2 max-w-md text-sm leading-6 text-[#0f172a]/65">{post.author.bio}</p>
+                  )}
+                </div>
+                <ShareButtons
+                  url={shareUrl}
+                  title={post.title}
+                  excerpt={post.excerpt}
+                />
+              </footer>
             </div>
-            <ShareButtons
-              url={shareUrl}
-              title={post.title}
-              excerpt={post.excerpt}
-              content={articleContent}
-            />
-          </footer>
+
+            <RelatedPosts posts={relatedPosts} />
+          </div>
         </article>
       </main>
     </>

@@ -23,6 +23,41 @@ export const postType = defineType({
       title: "Excerpt",
       type: "text",
       rows: 3,
+      description:
+        "Recommended for search: summarize the article in one clear sentence of 140-160 characters.",
+      validation: (rule) => rule.max(160),
+    }),
+    defineField({
+      name: "tldr",
+      title: "TL;DR",
+      type: "text",
+      rows: 4,
+      description:
+        "A short summary of the article's key takeaway for readers. Aim for 2-3 concise sentences.",
+      validation: (rule) => rule.required().max(500),
+    }),
+    defineField({
+      name: "seoTitle",
+      title: "SEO title",
+      type: "string",
+      description: "Optional search title. Aim for 50-60 characters and include the exact problem or query.",
+      validation: (rule) => rule.max(60),
+    }),
+    defineField({
+      name: "seoDescription",
+      title: "SEO description",
+      type: "text",
+      rows: 3,
+      description: "Optional search description. Summarize the answer in 140-160 characters.",
+      validation: (rule) => rule.max(160),
+    }),
+    defineField({
+      name: "keywords",
+      title: "Search keywords",
+      type: "array",
+      of: [{ type: "string" }],
+      options: { layout: "tags" },
+      description: "Add specific searches the article should answer.",
     }),
     defineField({
       name: "coverImage",

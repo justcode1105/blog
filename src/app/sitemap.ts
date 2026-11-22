@@ -6,12 +6,16 @@ import { isSanityConfigured } from "../../sanity/env";
 type SitemapPost = {
   slug: { current: string };
   publishedAt?: string;
+  tags?: string[];
 };
 
-const demoPosts: SitemapPost[] = [
-  { slug: { current: "make-room-for-better-ideas" }, publishedAt: "2026-11-18" },
-  { slug: { current: "quiet-advantage-of-consistency" }, publishedAt: "2026-11-10" },
-];
+function slugifyCategory(category: string) {
+  return category
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
@@ -21,9 +25,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://digest.thedevblog.tech";
   const posts = isSanityConfigured
     ? await client.fetch<SitemapPost[]>(
-        `*[_type == "post" && defined(slug.current)] | order(publishedAt desc){slug,publishedAt}`,
+        `*[_type == "post" && defined(slug.current)] | order(publishedAt desc){slug,publishedAt,tags}`,
       )
-    : demoPosts;
+    : [];
+  const categories = Array.from(
+    new Set(posts.flatMap((post) => (post.tags || []).map(slugifyCategory))),
+  );
 
   return [
     {
@@ -31,6 +38,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 1,
     },
+    ...["latest", "trending", "more-stories", "topics", "about", "contact"].map((path) => ({
+      url: `${siteUrl}/${path}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
+    ...categories.map((category) => ({
+      url: `${siteUrl}/topics/${category}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
     ...posts.map((post) => ({
       url: `${siteUrl}/blog/${post.slug.current}`,
       lastModified: post.publishedAt,
