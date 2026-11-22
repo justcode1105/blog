@@ -141,17 +141,15 @@ export default async function Home() {
             </div>
             <span className="text-sm text-[#0f172a]/55">{posts.length} articles</span>
           </div>
-          <div className="grid gap-0 border-t-2 border-[#0f172a]">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {latestPosts.map((post, index) => (
-              <Link href={`/blog/${post.slug.current}`} key={post.slug.current} className="group border-b border-[#0f172a]/15 py-5">
-                <article className="grid gap-5 md:grid-cols-[120px_1fr_auto] md:items-center">
-                  <div className="hidden aspect-[4/3] overflow-hidden md:block">{postImage(post, index + 1, { width: 320, height: 240 })}</div>
-                  <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">{post.tags?.[0] || "Story"}</p>
-                    <h3 className="text-xl font-bold leading-tight tracking-[-0.03em] transition group-hover:text-[#2563eb] md:text-2xl">{post.title}</h3>
-                    {post.excerpt && <p className="mt-2 max-w-2xl text-sm leading-6 text-[#0f172a]/60">{post.excerpt}</p>}
-                  </div>
-                  <time className="text-xs text-[#0f172a]/50 md:text-right">{formatDate(post.publishedAt)}</time>
+              <Link href={`/blog/${post.slug.current}`} key={post.slug.current} className="group">
+                <article>
+                  <div className="mb-4 aspect-[4/3] overflow-hidden">{postImage(post, index + 1, { width: 640, height: 480 })}</div>
+                  <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">{post.tags?.[0] || "Story"}</p>
+                  <h3 className="text-xl font-bold leading-tight tracking-[-0.03em] transition group-hover:text-[#2563eb]">{post.title}</h3>
+                  {post.excerpt && <p className="mt-2 text-sm leading-6 text-[#0f172a]/60">{post.excerpt}</p>}
+                  <time className="mt-3 block text-xs text-[#0f172a]/50">{formatDate(post.publishedAt)}</time>
                 </article>
               </Link>
             ))}
