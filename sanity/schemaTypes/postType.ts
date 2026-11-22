@@ -28,15 +28,6 @@ export const postType = defineType({
       validation: (rule) => rule.max(160),
     }),
     defineField({
-      name: "tldr",
-      title: "TL;DR",
-      type: "text",
-      rows: 4,
-      description:
-        "A short summary of the article's key takeaway for readers. Aim for 2-3 concise sentences.",
-      validation: (rule) => rule.required().max(500),
-    }),
-    defineField({
       name: "seoTitle",
       title: "SEO title",
       type: "string",

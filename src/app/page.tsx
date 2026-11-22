@@ -21,9 +21,13 @@ async function getPosts(): Promise<Post[]> {
   cacheTag("sanity", "posts");
 
   if (!isSanityConfigured) return [];
-  return client.fetch(
+  const posts = await client.fetch<Post[]>(
     `*[_type == "post"] | order(publishedAt desc)[0...12]{title,slug,excerpt,publishedAt,coverImage,tags,views}`,
   );
+  if (!posts.length) return posts;
+
+  const featuredIndex = Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % posts.length;
+  return [posts[featuredIndex], ...posts.filter((_, index) => index !== featuredIndex)];
 }
 
 async function getLatestPollId(): Promise<string | null> {

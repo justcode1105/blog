@@ -18,7 +18,6 @@ type Post = {
   _id?: string;
   title: string;
   excerpt?: string;
-  tldr?: string;
   seoTitle?: string;
   seoDescription?: string;
   keywords?: string[];
@@ -44,7 +43,7 @@ async function getPost(slug: string): Promise<Post | null> {
 
   if (!isSanityConfigured) return null;
   const post = await client.fetch<Post | null>(
-    `*[_type == "post" && slug.current == $slug][0]{_id,title,excerpt,tldr,seoTitle,seoDescription,keywords,publishedAt,coverImage,tags,body,author->{name,bio,github}}`,
+    `*[_type == "post" && slug.current == $slug][0]{_id,title,excerpt,seoTitle,seoDescription,keywords,publishedAt,coverImage,tags,body,author->{name,bio,github}}`,
     { slug },
   );
   return post;
@@ -127,7 +126,6 @@ export async function generateMetadata({
   const title = post.seoTitle || post.title;
   const description =
     post.seoDescription ||
-    post.tldr ||
     post.excerpt ||
     `Read ${post.title} on The DevBlog.`;
   const imageUrl = post.coverImage
@@ -277,18 +275,12 @@ export default async function ArticlePage({
                 <NativeShareButton
                   url={shareUrl}
                   title={post.title}
-                  text={post.tldr || post.excerpt || `Read ${post.title} on The DevBlog`}
+                  text={post.excerpt || `Read ${post.title} on The DevBlog`}
                 />
               </div>
             </div>
             {post.excerpt && (
               <p className="mx-auto mt-7 max-w-2xl text-xl leading-8 text-[#0f172a]/65">{post.excerpt}</p>
-            )}
-            {post.tldr && (
-              <aside className="mx-auto mt-8 max-w-2xl rounded-2xl border border-[#2563eb]/20 bg-[#eff6ff] px-6 py-5 text-left">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#2563eb]">TL;DR</p>
-                <p className="mt-2 text-base leading-7 text-[#0f172a]/75">{post.tldr}</p>
-              </aside>
             )}
             {post.publishedAt && (
               <p className="mt-6 text-sm font-semibold text-[#0f172a]/45">
