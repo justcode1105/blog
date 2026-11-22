@@ -4,5 +4,5 @@
 
 ## Stories
 
-- [Make room for better ideas](https://digest.thedevblog.tech/blog/make-room-for-better-ideas)
-- [The quiet advantage of consistency](https://digest.thedevblog.tech/blog/quiet-advantage-of-consistency)
+- [Make room for better ideas](https://www.thedevblog.tech/blog/make-room-for-better-ideas)
+- [The quiet advantage of consistency](https://www.thedevblog.tech/blog/quiet-advantage-of-consistency)

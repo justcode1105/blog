@@ -178,7 +178,7 @@ export default async function ArticlePage({
   if (!post) notFound();
   const relatedPosts = await getRelatedPosts(post);
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://digest.thedevblog.tech";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.thedevblog.tech";
   const shareUrl = `${siteUrl}/blog/${slug}`;
   const articleContent = post.body ? toPlainText(post.body as never) : "";
   const authorName = post.author?.name || "methembedev";

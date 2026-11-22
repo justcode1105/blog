@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   cacheLife({ revalidate: 120, expire: 300 });
   cacheTag("sanity", "posts");
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://digest.thedevblog.tech";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.thedevblog.tech";
   const posts = isSanityConfigured
     ? await client.fetch<SitemapPost[]>(
         `*[_type == "post" && defined(slug.current)] | order(publishedAt desc){slug,publishedAt,tags}`,
