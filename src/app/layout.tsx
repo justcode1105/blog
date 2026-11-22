@@ -19,6 +19,9 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.thedevblog.tech"),
+  other: {
+    "google-adsense-account": "ca-pub-4986824072769594",
+  },
   title: {
     default: "The DevBlog",
     template: "%s | The DevBlog",
