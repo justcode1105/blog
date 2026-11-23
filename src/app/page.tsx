@@ -23,12 +23,9 @@ async function getPosts(): Promise<Post[]> {
 
   if (!isSanityConfigured) return [];
   const posts = await client.fetch<Post[]>(
-    `*[_type == "post"] | order(publishedAt desc)[0...12]{title,slug,excerpt,publishedAt,coverImage,tags,views}`,
+    `*[_type == "post"] | order(publishedAt desc)[0...20]{title,slug,excerpt,publishedAt,coverImage,tags,views}`,
   );
-  if (!posts.length) return posts;
-
-  const featuredIndex = Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % posts.length;
-  return [posts[featuredIndex], ...posts.filter((_, index) => index !== featuredIndex)];
+  return posts;
 }
 
 async function getLatestPollId(): Promise<string | null> {
@@ -49,9 +46,35 @@ export default async function Home() {
   const [leadPost, ...otherPosts] = posts;
   const trendingPosts = [...otherPosts]
     .sort((a, b) => (b.views ?? 0) - (a.views ?? 0))
-    .slice(0, 4);
+    .slice(0, 6);
   const latestPosts = otherPosts.slice(0, 4);
-  const morePosts = otherPosts.slice(4);
+  const slugifyCategory = (category: string) =>
+    category
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+  const categoryCounts = new Map<string, { name: string; count: number }>();
+  for (const post of posts) {
+    for (const category of post.tags || []) {
+      const key = slugifyCategory(category);
+      const existing = categoryCounts.get(key);
+      categoryCounts.set(key, {
+        name: category,
+        count: (existing?.count || 0) + 1,
+      });
+    }
+  }
+  const categories = Array.from(categoryCounts.values())
+    .filter(({ count }) => count > 1)
+    .sort((a, b) => b.count - a.count)
+    .map(({ name }) => name);
+  const categorySections = categories.map((category) =>
+    posts.filter((post) => post.tags?.includes(category)).slice(0, 4),
+  );
+  const recommendedSections = categories.map((category) =>
+    posts.filter((post) => post.tags?.includes(category)).slice(0, 5),
+  );
 
   const formatDate = (date?: string) =>
     date
@@ -170,24 +193,112 @@ export default async function Home() {
 
       <NewsletterSignupSection />
 
-      <section id="more-stories" className="mx-auto w-full max-w-6xl px-6 pb-16 pt-4 md:px-10">
-        <div className="mb-7 border-b-2 border-[#0f172a] pb-4">
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#2563eb]">Keep reading</p>
-          <h2 className="text-3xl font-bold tracking-[-0.05em] md:text-4xl">More stories</h2>
-        </div>
-        <div className="grid gap-x-6 gap-y-10 md:grid-cols-3">
-          {morePosts.map((post, index) => (
-            <Link href={`/blog/${post.slug.current}`} key={post.slug.current} className="group">
-              <article>
-                <div className="mb-4 overflow-hidden">{postImage(post, index + 5, { width: 640, height: 400 })}</div>
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">{post.tags?.[0] || "Story"}</p>
-                <h3 className="text-xl font-bold leading-tight tracking-[-0.035em] transition group-hover:text-[#2563eb]">{post.title}</h3>
-                {post.excerpt && <p className="mt-2 text-sm leading-6 text-[#0f172a]/60">{post.excerpt}</p>}
-              </article>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <div className="mx-auto w-full max-w-6xl px-6 pb-16 pt-4 md:px-10">
+        {categorySections.map((categoryPosts, categoryIndex) => {
+          if (!categoryPosts.length) return null;
+          const category = categories[categoryIndex];
+          return (
+            <section
+              key={category}
+              className="border-t-2 border-[#0f172a] pb-10 pt-7"
+            >
+              <div className="mb-6 flex items-baseline gap-3">
+                <h2 className="text-3xl font-bold tracking-[-0.05em]">{category}</h2>
+                <Link
+                  href={`/topics/${slugifyCategory(category)}`}
+                  className="text-xs font-bold text-[#2563eb]"
+                >
+                  See all <span aria-hidden="true">›</span>
+                </Link>
+              </div>
+
+              {categoryIndex === 0 ? (
+                <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,.95fr)]">
+                  {categoryPosts[0] && (
+                    <Link href={`/blog/${categoryPosts[0].slug.current}`} className="group">
+                      <article>
+                        {postImage(categoryPosts[0], 0, { width: 800, height: 520 })}
+                        <p className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">{category}</p>
+                        <h3 className="mt-2 text-2xl font-bold leading-tight tracking-[-0.035em] transition group-hover:text-[#2563eb]">
+                          {categoryPosts[0].title}
+                        </h3>
+                        {categoryPosts[0].excerpt && (
+                          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#0f172a]/65">{categoryPosts[0].excerpt}</p>
+                        )}
+                      </article>
+                    </Link>
+                  )}
+                  <div>
+                    {categoryPosts.slice(1).map((post) => (
+                      <Link
+                        href={`/blog/${post.slug.current}`}
+                        key={post.slug.current}
+                        className="group grid grid-cols-[minmax(0,1fr)_150px] gap-4 border-b border-[#0f172a]/10 py-4 first:pt-0"
+                      >
+                        <div>
+                          <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-[#2563eb]">{category}</p>
+                          <h3 className="font-bold leading-5 transition group-hover:text-[#2563eb]">{post.title}</h3>
+                          <time className="mt-2 block text-xs text-[#0f172a]/50">{formatDate(post.publishedAt)}</time>
+                        </div>
+                        {postImage(post, 1, { width: 300, height: 180 })}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {categoryPosts.slice(0, 3).map((post, index) => (
+                    <Link href={`/blog/${post.slug.current}`} key={post.slug.current} className="group">
+                      <article>
+                        {postImage(post, index + categoryIndex, { width: 640, height: 390 })}
+                        <p className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">{category}</p>
+                        <h3 className="mt-2 text-xl font-bold leading-tight tracking-[-0.035em] transition group-hover:text-[#2563eb]">
+                          {post.title}
+                        </h3>
+                        {post.excerpt && <p className="mt-3 line-clamp-3 text-sm leading-6 text-[#0f172a]/65">{post.excerpt}</p>}
+                        <span className="mt-4 block text-xs font-bold text-[#2563eb]">Read more <span aria-hidden="true">›</span></span>
+                      </article>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+          );
+        })}
+
+        {recommendedSections.some((section) => section.length) && (
+          <section className="border-t-2 border-[#0f172a] pt-7">
+            <h2 className="mb-6 text-3xl font-bold tracking-[-0.05em]">Recommended reads</h2>
+            <div className="grid gap-6 md:grid-cols-3">
+              {recommendedSections.map((section, index) => {
+                const category = categories[index];
+                if (!category || !section.length) return null;
+                const [lead, ...rest] = section;
+                return (
+                  <div key={category} className="border border-[#0f172a]/10 bg-white p-4">
+                    <h3 className="mb-4 text-xl font-bold">{category}</h3>
+                    {lead && (
+                      <Link href={`/blog/${lead.slug.current}`} className="group mb-4 block">
+                        {postImage(lead, index, { width: 560, height: 300 })}
+                      </Link>
+                    )}
+                    <ul className="space-y-3">
+                      {rest.map((post) => (
+                        <li key={post.slug.current}>
+                          <Link href={`/blog/${post.slug.current}`} className="group flex items-start gap-2 text-sm font-bold leading-5">
+                            <span className="mt-2 h-0 w-0 border-y-4 border-l-[6px] border-y-transparent border-l-[#2563eb]" />
+                            <span className="transition group-hover:text-[#2563eb]">{post.title}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </div>
     </main>
   );
 }
