@@ -11,9 +11,17 @@ type Post = {
   title: string;
   slug: { current: string };
   excerpt?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  keywords?: string[];
   publishedAt?: string;
   coverImage?: unknown;
   tags?: string[];
+  body?: unknown[];
+  author?: {
+    name?: string;
+    bio?: string;
+  };
 };
 
 function slugifyCategory(category: string) {
@@ -31,8 +39,24 @@ async function getPosts(): Promise<Post[]> {
 
   if (!isSanityConfigured) return [];
   return client.fetch<Post[]>(
-    `*[_type == "post"] | order(publishedAt desc){_id,title,slug,excerpt,publishedAt,coverImage,tags}`,
+    `*[_type == "post"] | order(publishedAt desc){_id,title,slug,excerpt,seoTitle,seoDescription,keywords,publishedAt,coverImage,tags,body,author->{name,bio}}`,
   );
+}
+
+function normalizeText(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function collectText(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(collectText);
+  if (value && typeof value === "object") {
+    return Object.values(value).flatMap(collectText);
+  }
+  return [];
 }
 
 export default async function SearchPage({
@@ -44,18 +68,28 @@ export default async function SearchPage({
   const rawQuery = Array.isArray(params.q) ? params.q[0] : params.q;
   const query = (rawQuery || "").trim();
   const posts = await getPosts();
-  const normalizedQuery = query.toLowerCase();
+  const normalizedQuery = normalizeText(query);
+  const searchTerms = normalizedQuery.split(/\s+/).filter(Boolean);
   const results = normalizedQuery
-    ? posts.filter((post) =>
-        [
-          post.title,
-          post.excerpt,
-          ...(post.tags || []),
-          ...(post.tags || []).map(slugifyCategory),
-        ]
-          .filter(Boolean)
-          .some((value) => value!.toLowerCase().includes(normalizedQuery)),
-      )
+    ? posts.filter((post) => {
+        const searchableText = normalizeText(
+          [
+            post.title,
+            post.excerpt,
+            post.seoTitle,
+            post.seoDescription,
+            ...(post.keywords || []),
+            ...(post.tags || []),
+            ...(post.tags || []).map(slugifyCategory),
+            post.author?.name,
+            post.author?.bio,
+            ...collectText(post.body),
+          ]
+            .filter(Boolean)
+            .join(" "),
+        );
+        return searchTerms.every((term) => searchableText.includes(term));
+      })
     : [];
 
   const formatDate = (date?: string) =>
@@ -74,7 +108,7 @@ export default async function SearchPage({
             name="q"
             type="search"
             defaultValue={query}
-            placeholder="Search by title, category, or excerpt"
+            placeholder="Search all article text"
             className="h-14 w-full rounded-full border border-[#0f172a]/15 bg-white px-6 pr-14 text-base outline-none focus:border-[#2563eb]"
           />
           <button
