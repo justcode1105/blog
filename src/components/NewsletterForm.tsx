@@ -1,15 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 type FormStatus = "idle" | "submitting" | "success" | "error";
+
+const NEWSLETTER_SUBSCRIBED_EVENT = "thedevblog:newsletter-subscribed";
+const NEWSLETTER_SUBSCRIBED_KEY = "thedevblog_newsletter_subscribed";
 
 export function NewsletterForm({ compact = false }: { compact?: boolean }) {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<FormStatus>("idle");
   const [message, setMessage] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  useEffect(() => {
+    const syncSubscriptionState = () => {
+      setSubscribed(window.localStorage.getItem(NEWSLETTER_SUBSCRIBED_KEY) === "true");
+    };
+
+    syncSubscriptionState();
+    window.addEventListener(NEWSLETTER_SUBSCRIBED_EVENT, syncSubscriptionState);
+    return () => window.removeEventListener(NEWSLETTER_SUBSCRIBED_EVENT, syncSubscriptionState);
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,11 +53,16 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
       setConsent(false);
       setStatus("success");
       setMessage("You’re subscribed. Welcome to The DevBlog.");
+      window.localStorage.setItem(NEWSLETTER_SUBSCRIBED_KEY, "true");
+      setSubscribed(true);
+      window.dispatchEvent(new Event(NEWSLETTER_SUBSCRIBED_EVENT));
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof Error ? error.message : "Could not subscribe. Please try again.");
     }
   }
+
+  if (subscribed) return null;
 
   return (
     <form onSubmit={handleSubmit} className={compact ? "mt-4" : "mt-6"}>

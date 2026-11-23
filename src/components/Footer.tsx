@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { GitHubIcon } from "./SocialIcons";
-import { NewsletterForm } from "./NewsletterForm";
+import { FooterNewsletter } from "./FooterNewsletter";
 
 async function getCurrentYear() {
   "use cache";
@@ -63,13 +63,7 @@ export async function Footer() {
             </ul>
           </div>
 
-          <div className="sm:col-span-2 md:col-span-3 lg:col-span-1">
-            <h2 className="text-sm font-bold uppercase tracking-[0.16em]">Newsletter</h2>
-            <p className="mt-4 text-sm leading-6 text-[#0f172a]/60">
-              Get useful articles and new stories by email.
-            </p>
-            <NewsletterForm compact />
-          </div>
+          <FooterNewsletter />
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between border-t border-[#0f172a]/10 pt-8 text-sm text-[#0f172a]/50 md:flex-row">
