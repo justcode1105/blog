@@ -11,6 +11,7 @@ import { portableTextComponents } from "@/components/PortableTextComponents";
 import { RelatedPosts, type RelatedPost } from "@/components/RelatedPosts";
 import { NativeShareButton } from "@/components/NativeShareButton";
 import { ViewTracker } from "@/components/ViewTracker";
+import { CommentSection } from "@/components/CommentSection";
 
 export const instant = false;
 
@@ -312,6 +313,7 @@ export default async function ArticlePage({
               </div>
 
               <FeedbackForm postId={post._id || `article:${slug}`} />
+              <CommentSection postId={post._id || `article:${slug}`} />
               {isSanityConfigured && process.env.SANITY_API_WRITE_TOKEN && <ViewTracker slug={slug} />}
 
               <footer className="mx-auto mt-14 flex max-w-2xl items-center justify-between border-t border-[#0f172a]/10 pt-7">

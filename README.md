@@ -16,7 +16,7 @@ Open `http://localhost:3000` locally.
 1. Copy `.env.example` to `.env.local`.
 2. Create a free project at [sanity.io](https://www.sanity.io/).
 3. Set `NEXT_PUBLIC_SANITY_PROJECT_ID` and, if needed, `NEXT_PUBLIC_SANITY_DATASET`.
-4. Set `SANITY_API_WRITE_TOKEN` to a server-side Sanity token with write access. This is required for poll votes, feedback, and article view tracking.
+4. Set `SANITY_API_WRITE_TOKEN` to a server-side Sanity token with write access. This is required for poll votes, feedback, comments, and article view tracking.
 5. Restart the development server.
 6. Open `http://localhost:3000/studio` locally to edit posts.
 

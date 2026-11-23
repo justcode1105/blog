@@ -21,7 +21,7 @@ export async function Footer() {
               The DevBlog<span className="text-[#1d4ed8]">.</span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-6 text-[#0f172a]/60">
-              Your daily digest of modern technology. Cut through the noise to find the latest in tech, curated just for you.
+              An independent journal about technology, creativity, craft, and the ideas that shape how we work and build.
             </p>
           </div>
 
