@@ -24,7 +24,12 @@ export default async function TopicsPage() {
         .filter(Boolean)
         .map((category) => [slugifyCategory(category), category]),
     ).values(),
-  ).sort((a, b) => a.localeCompare(b));
+  )
+    .filter(
+      (category) =>
+        posts.filter((post) => post.tags?.includes(category)).length > 1,
+    )
+    .sort((a, b) => a.localeCompare(b));
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-6 pb-20 pt-12 md:px-10 md:pt-16">

@@ -63,20 +63,31 @@ async function getRelatedPosts(post: Post): Promise<RelatedPost[]> {
       _type == "post" &&
       _id != $postId &&
       count(tags[@ in $tags]) > 0
-    ] | order(publishedAt desc)[0...5]{
+    ] | order(publishedAt desc)[0...20]{
       _id,
       title,
       slug,
       excerpt,
       publishedAt,
-      coverImage
+      coverImage,
+      tags
     }`,
     { postId: post._id, tags: post.tags },
     )
     : [];
-  if (related.length) return related;
+  if (related.length) {
+    const tagOrder = new Map(post.tags?.map((tag, index) => [tag, index]) || []);
+    return related
+      .sort((a, b) => {
+        const sharedTagsA = a.tags?.filter((tag) => tagOrder.has(tag)).length || 0;
+        const sharedTagsB = b.tags?.filter((tag) => tagOrder.has(tag)).length || 0;
+        if (sharedTagsA !== sharedTagsB) return sharedTagsB - sharedTagsA;
+        return (b.publishedAt || "").localeCompare(a.publishedAt || "");
+      })
+      .slice(0, 6);
+  }
   return client.fetch<RelatedPost[]>(
-    `*[_type == "post" && _id != $postId] | order(publishedAt desc)[0...5]{
+    `*[_type == "post" && _id != $postId] | order(publishedAt desc)[0...6]{
       _id,title,slug,excerpt,publishedAt,coverImage
     }`,
     { postId: post._id },
@@ -330,10 +341,10 @@ export default async function ArticlePage({
                 />
               </footer>
             </div>
-
-            <RelatedPosts posts={relatedPosts} />
+            <RelatedPosts posts={relatedPosts} variant="sidebar" />
           </div>
         </article>
+        <RelatedPosts posts={relatedPosts} variant="bottom" />
       </main>
     </>
   );

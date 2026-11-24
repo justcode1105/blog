@@ -11,7 +11,7 @@ export default async function TrendingPage() {
   const posts = await getPosts();
   const trendingPosts = [...posts.slice(1)]
     .sort((a, b) => (b.views ?? 0) - (a.views ?? 0))
-    .slice(0, 4);
+    .slice(0, 6);
   return (
     <StoryListPage
       eyebrow="Top reads"
