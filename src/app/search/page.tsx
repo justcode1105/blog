@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { client } from "../../../sanity/lib/client";
 import { urlFor } from "../../../sanity/lib/image";
 import { isSanityConfigured } from "../../../sanity/env";
+import { slugifyCategory } from "@/lib/posts";
 
 export const instant = false;
 
@@ -23,14 +24,6 @@ type Post = {
     bio?: string;
   };
 };
-
-function slugifyCategory(category: string) {
-  return category
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
 
 async function getPosts(): Promise<Post[]> {
   "use cache";

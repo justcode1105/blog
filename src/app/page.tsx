@@ -1,32 +1,16 @@
 import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
 import { client } from "../../sanity/lib/client";
-import { urlFor } from "../../sanity/lib/image";
 import { isSanityConfigured } from "../../sanity/env";
+import { urlFor } from "../../sanity/lib/image";
 import { Poll } from "@/components/Poll";
 import { NewsletterSignupSection } from "@/components/NewsletterSignupSection";
-
-type Post = {
-  title: string;
-  slug: { current: string };
-  excerpt?: string;
-  publishedAt?: string;
-  coverImage?: unknown;
-  tags?: string[];
-  views?: number;
-};
-
-async function getPosts(): Promise<Post[]> {
-  "use cache";
-  cacheLife({ revalidate: 120, expire: 300 });
-  cacheTag("sanity", "posts");
-
-  if (!isSanityConfigured) return [];
-  const posts = await client.fetch<Post[]>(
-    `*[_type == "post"] | order(publishedAt desc)[0...20]{title,slug,excerpt,publishedAt,coverImage,tags,views}`,
-  );
-  return posts;
-}
+import {
+  getCategories,
+  getPosts,
+  getPostsForCategory,
+  type Post,
+} from "@/lib/posts";
 
 async function getLatestPollId(): Promise<string | null> {
   "use cache";
@@ -41,39 +25,19 @@ async function getLatestPollId(): Promise<string | null> {
 }
 
 export default async function Home() {
-  const posts = await getPosts();
+  const posts = (await getPosts()).slice(0, 20);
   const pollId = await getLatestPollId();
   const [leadPost, ...otherPosts] = posts;
   const trendingPosts = [...otherPosts]
     .sort((a, b) => (b.views ?? 0) - (a.views ?? 0))
     .slice(0, 6);
   const latestPosts = otherPosts.slice(0, 4);
-  const slugifyCategory = (category: string) =>
-    category
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
-  const categoryCounts = new Map<string, { name: string; count: number }>();
-  for (const post of posts) {
-    for (const category of post.tags || []) {
-      const key = slugifyCategory(category);
-      const existing = categoryCounts.get(key);
-      categoryCounts.set(key, {
-        name: category,
-        count: (existing?.count || 0) + 1,
-      });
-    }
-  }
-  const categories = Array.from(categoryCounts.values())
-    .filter(({ count }) => count > 1)
-    .sort((a, b) => b.count - a.count)
-    .map(({ name }) => name);
-  const categorySections = categories.map((category) =>
-    posts.filter((post) => post.tags?.includes(category)).slice(0, 4),
+  const categoryData = getCategories(posts);
+  const categorySections = categoryData.map((category) =>
+    getPostsForCategory(posts, category.slug).slice(0, 4),
   );
-  const recommendedSections = categories.map((category) =>
-    posts.filter((post) => post.tags?.includes(category)).slice(0, 5),
+  const recommendedSections = categoryData.map((category) =>
+    getPostsForCategory(posts, category.slug).slice(0, 5),
   );
 
   const formatDate = (date?: string) =>
@@ -196,16 +160,17 @@ export default async function Home() {
       <div className="mx-auto w-full max-w-6xl px-6 pb-16 pt-4 md:px-10">
         {categorySections.map((categoryPosts, categoryIndex) => {
           if (!categoryPosts.length) return null;
-          const category = categories[categoryIndex];
+          const category = categoryData[categoryIndex].name;
+          const categorySlug = categoryData[categoryIndex].slug;
           return (
             <section
-              key={category}
+              key={categorySlug}
               className="border-t-2 border-[#0f172a] pb-10 pt-7"
             >
               <div className="mb-6 flex items-baseline gap-3">
                 <h2 className="text-3xl font-bold tracking-[-0.05em]">{category}</h2>
                 <Link
-                  href={`/topics/${slugifyCategory(category)}`}
+                  href={`/topics/${categorySlug}`}
                   className="text-xs font-bold text-[#2563eb]"
                 >
                   See all <span aria-hidden="true">›</span>
@@ -271,7 +236,7 @@ export default async function Home() {
             <h2 className="mb-6 text-3xl font-bold tracking-[-0.05em]">Recommended reads</h2>
             <div className="grid gap-6 md:grid-cols-3">
               {recommendedSections.map((section, index) => {
-                const category = categories[index];
+                const category = categoryData[index].name;
                 if (!category || !section.length) return null;
                 const [lead, ...rest] = section;
                 return (

@@ -2,20 +2,13 @@ import type { MetadataRoute } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { client } from "../../sanity/lib/client";
 import { isSanityConfigured } from "../../sanity/env";
+import { getCategories } from "@/lib/posts";
 
 type SitemapPost = {
   slug: { current: string };
   publishedAt?: string;
   tags?: string[];
 };
-
-function slugifyCategory(category: string) {
-  return category
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
@@ -28,9 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         `*[_type == "post" && defined(slug.current)] | order(publishedAt desc){slug,publishedAt,tags}`,
       )
     : [];
-  const categories = Array.from(
-    new Set(posts.flatMap((post) => (post.tags || []).map(slugifyCategory))),
-  );
+  const categories = getCategories(posts);
 
   return [
     {
@@ -44,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     })),
     ...categories.map((category) => ({
-      url: `${siteUrl}/topics/${category}`,
+      url: `${siteUrl}/topics/${category.slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),

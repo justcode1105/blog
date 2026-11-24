@@ -2,17 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { urlFor } from "../../../../sanity/lib/image";
-import { getPosts } from "@/lib/posts";
+import {
+  getCategories,
+  getPosts,
+  getPostsForCategory,
+  slugifyCategory,
+} from "@/lib/posts";
 
 export const instant = false;
-
-function slugifyCategory(category: string) {
-  return category
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
 
 export async function generateMetadata({
   params,
@@ -21,15 +18,15 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { category } = await params;
   const posts = await getPosts();
-  const categoryName = posts
-    .flatMap((post) => post.tags || [])
-    .find((tag) => slugifyCategory(tag) === category);
+  const categorySlug = slugifyCategory(category);
+  const categoryName = getCategories(posts)
+    .find((item) => item.slug === categorySlug)?.name;
 
   if (!categoryName) return {};
   return {
     title: `${categoryName} Articles`,
     description: `Read The DevBlog articles in the ${categoryName} category.`,
-    alternates: { canonical: `/topics/${category}` },
+    alternates: { canonical: `/topics/${categorySlug}` },
   };
 }
 
@@ -40,26 +37,17 @@ export default async function CategoryPage({
 }) {
   const { category } = await params;
   const posts = await getPosts();
-  const categoryName = posts
-    .flatMap((post) => post.tags || [])
-    .find((tag) => slugifyCategory(tag) === category);
+  const categorySlug = slugifyCategory(category);
+  const categoryData = getCategories(posts)
+    .find((item) => item.slug === categorySlug);
 
-  if (!categoryName) notFound();
+  if (!categoryData) notFound();
+  const categoryName = categoryData.name;
 
-  const categoryPosts = posts.filter((post) => post.tags?.includes(categoryName));
+  const categoryPosts = getPostsForCategory(posts, categoryData.slug);
   if (categoryPosts.length <= 1) notFound();
 
-  const categories = Array.from(
-    new Map(
-      posts
-        .flatMap((post) => post.tags || [])
-        .filter(Boolean)
-        .map((tag) => [slugifyCategory(tag), tag]),
-    ).values(),
-  ).filter(
-    (tag) =>
-      posts.filter((post) => post.tags?.includes(tag)).length > 1,
-  );
+  const categories = getCategories(posts);
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-6 pb-20 pt-12 md:px-10 md:pt-16">
@@ -69,15 +57,15 @@ export default async function CategoryPage({
           <nav className="flex gap-3 overflow-x-auto pb-2" aria-label={`${categoryName} related categories`}>
             {categories.map((tag) => (
               <Link
-                key={tag}
-                href={`/topics/${slugifyCategory(tag)}`}
+                key={tag.slug}
+                href={`/topics/${tag.slug}`}
                 className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                  slugifyCategory(tag) === category
+                  tag.slug === categorySlug
                     ? "border-[#2563eb] bg-[#2563eb] text-white"
                     : "border-[#0f172a]/20 bg-white hover:border-[#2563eb] hover:text-[#2563eb]"
                 }`}
               >
-                {tag}
+                {tag.name}
               </Link>
             ))}
           </nav>

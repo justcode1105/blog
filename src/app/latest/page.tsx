@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default async function LatestPage() {
   const posts = await getPosts();
-  const latestPosts = posts.slice(1, 5);
+  const latestPosts = posts.slice(0, 5);
   return (
     <StoryListPage
       eyebrow="Fresh from the newsroom"
