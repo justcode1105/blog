@@ -5,8 +5,10 @@ import { isSanityConfigured } from "../../sanity/env";
 import { getCategories } from "@/lib/posts";
 
 type SitemapPost = {
+  title: string;
   slug: { current: string };
   publishedAt?: string;
+  category?: string;
   tags?: string[];
 };
 
@@ -18,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.thedevblog.tech";
   const posts = isSanityConfigured
     ? await client.fetch<SitemapPost[]>(
-        `*[_type == "post" && defined(slug.current)] | order(publishedAt desc){slug,publishedAt,tags}`,
+        `*[_type == "post" && defined(slug.current)] | order(publishedAt desc){title,slug,publishedAt,category,tags}`,
       )
     : [];
   const categories = getCategories(posts);

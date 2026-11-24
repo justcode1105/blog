@@ -279,11 +279,11 @@ export default async function ArticlePage({
         )}
         <article>
           <header className="pb-10 pt-12 text-center md:pt-16">
-            <div className="relative mx-auto max-w-3xl">
-              <h1 className="mx-auto max-w-3xl px-14 text-5xl font-bold leading-[0.98] tracking-[-0.06em] md:px-16 md:text-7xl">
+            <div className="relative mx-auto flex max-w-3xl flex-col">
+              <h1 className="order-1 mx-auto w-full max-w-3xl break-words text-[clamp(1.375rem,6.5vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.05em] text-balance sm:pr-14 sm:text-5xl md:px-16 md:text-7xl">
                 {post.title}
               </h1>
-              <div className="absolute right-0 top-0">
+              <div className="relative order-2 mt-4 flex justify-end sm:absolute sm:right-0 sm:top-0 sm:mt-0">
                 <NativeShareButton
                   url={shareUrl}
                   title={post.title}

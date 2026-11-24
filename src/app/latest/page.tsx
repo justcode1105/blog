@@ -12,9 +12,7 @@ export default async function LatestPage() {
   const latestPosts = posts.slice(0, 5);
   return (
     <StoryListPage
-      eyebrow="Fresh from the newsroom"
       title="Latest stories"
-      description="The newest ideas, reports, and notes from The DevBlog."
       posts={latestPosts}
     />
   );

@@ -14,9 +14,7 @@ export default async function TrendingPage() {
     .slice(0, 6);
   return (
     <StoryListPage
-      eyebrow="Top reads"
       title="Trending now"
-      description="The stories readers are spending the most time with."
       posts={trendingPosts}
     />
   );

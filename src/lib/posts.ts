@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { client } from "../../sanity/lib/client";
 import { isSanityConfigured } from "../../sanity/env";
+import { getPostCategory, POST_CATEGORIES } from "@/lib/categories";
 
 export type Post = {
   _id?: string;
@@ -10,6 +11,7 @@ export type Post = {
   excerpt?: string;
   publishedAt?: string;
   coverImage?: unknown;
+  category?: string;
   tags?: string[];
   views?: number;
 };
@@ -25,7 +27,7 @@ export async function getPosts(): Promise<Post[]> {
     `*[_type == "post" &&
       (publishedAt == null || publishedAt <= $now)]
       | order(coalesce(publishedAt, _createdAt) desc){
-        _id,_createdAt,title,slug,excerpt,publishedAt,coverImage,tags,views
+        _id,_createdAt,title,slug,excerpt,publishedAt,coverImage,category,tags,views
       }`,
     { now },
   );
@@ -46,39 +48,23 @@ export type Category = {
 };
 
 export function getCategories(
-  posts: Array<{ tags?: string[] }>,
-  minimumCount = 2,
+  posts: Array<{ title?: string; category?: string; tags?: string[] }>,
 ): Category[] {
-  const categories = new Map<string, Category>();
-
+  const counts = new Map<string, number>();
   for (const post of posts) {
-    const tagsInPost = new Map<string, string>();
-    for (const tag of post.tags || []) {
-      const name = tag.trim();
-      const slug = slugifyCategory(name);
-      if (name && slug && !tagsInPost.has(slug)) {
-        tagsInPost.set(slug, name);
-      }
-    }
-
-    for (const [slug, name] of tagsInPost) {
-      const existing = categories.get(slug);
-      categories.set(slug, {
-        name: existing?.name || name,
-        slug,
-        count: (existing?.count || 0) + 1,
-      });
-    }
+    const slug = getPostCategory(post).slug;
+    counts.set(slug, (counts.get(slug) || 0) + 1);
   }
 
-  return Array.from(categories.values())
-    .filter((category) => category.count >= minimumCount)
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return POST_CATEGORIES.flatMap((category) => {
+    const count = counts.get(category.slug) || 0;
+    return count
+      ? [{ ...category, count }]
+      : [];
+  });
 }
 
 export function getPostsForCategory(posts: Post[], categorySlug: string): Post[] {
   const normalizedSlug = slugifyCategory(categorySlug);
-  return posts.filter((post) =>
-    post.tags?.some((tag) => slugifyCategory(tag) === normalizedSlug),
-  );
+  return posts.filter((post) => getPostCategory(post).slug === normalizedSlug);
 }

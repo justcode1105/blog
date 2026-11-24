@@ -1,4 +1,5 @@
 import { defineField, defineType } from "sanity";
+import { POST_CATEGORIES } from "../../src/lib/categories";
 
 export const postType = defineType({
   name: "post",
@@ -55,6 +56,17 @@ export const postType = defineType({
       title: "Cover image",
       type: "image",
       options: { hotspot: true },
+    }),
+    defineField({
+      name: "category",
+      title: "Category",
+      type: "string",
+      options: {
+        list: POST_CATEGORIES.map(({ name, slug }) => ({ title: name, value: slug })),
+        layout: "dropdown",
+      },
+      description: "Choose the main section this article belongs to.",
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: "tags",

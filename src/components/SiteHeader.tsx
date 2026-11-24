@@ -2,17 +2,49 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { POST_CATEGORIES } from "@/lib/categories";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
+  const mobileMenuRef = useRef<HTMLElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const navLinks = [
     { name: "Home", href: "/" },
-    { name: "Stories", href: "/latest" },
-    { name: "Categories", href: "/topics" },
+    { name: "Latest", href: "/latest" },
+    { name: "Trending", href: "/trending" },
+    { name: "More Stories", href: "/more-stories" },
   ];
+  const categoryLinks = POST_CATEGORIES.map((category) => ({
+    name: category.name,
+    href: `/topics/${category.slug}`,
+  }));
+  const isLinkActive = (href: string) =>
+    href === "/"
+      ? pathname === "/"
+      : href === "/latest"
+        ? pathname === "/latest" || pathname.startsWith("/blog/")
+        : pathname === href;
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!(event.target instanceof Node)) return;
+      if (
+        mobileMenuRef.current?.contains(event.target) ||
+        menuButtonRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+
+      setIsMobileMenuOpen(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [isMobileMenuOpen]);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#0f172a]/10 bg-[#f8fafc]/90 backdrop-blur">
@@ -27,19 +59,11 @@ export function SiteHeader() {
 
         <nav className="hidden items-center gap-6 text-sm font-semibold md:flex" aria-label="Primary navigation">
           {navLinks.map((link) => {
-            const isActive =
-              link.href === "/"
-                ? pathname === "/"
-                : link.href === "/topics"
-                  ? pathname.startsWith("/topics")
-                  : link.href === "/latest"
-                    ? pathname === "/latest" || pathname.startsWith("/blog")
-                    : pathname.startsWith(link.href);
             return (
               <Link
                 key={link.name}
                 href={link.href}
-                className={isActive ? "text-[#2563eb]" : "text-[#0f172a]/65 transition-colors hover:text-[#0f172a]"}
+                className={isLinkActive(link.href) ? "text-[#2563eb]" : "text-[#0f172a]/65 transition-colors hover:text-[#0f172a]"}
               >
                 {link.name}
               </Link>
@@ -67,6 +91,7 @@ export function SiteHeader() {
         </nav>
 
         <button
+          ref={menuButtonRef}
           type="button"
           className="p-2 text-[#0f172a] md:hidden"
           onClick={() => setIsMobileMenuOpen((open) => !open)}
@@ -84,23 +109,75 @@ export function SiteHeader() {
         </button>
       </div>
 
-      {isMobileMenuOpen && (
-        <nav
-          id="mobile-navigation"
-          className="border-t border-[#0f172a]/10 bg-[#f8fafc] px-6 py-4 md:hidden"
-          aria-label="Mobile navigation"
-        >
+      <nav className="hidden border-t border-[#0f172a]/10 md:block" aria-label="Technology categories">
+        <div className="mx-auto flex w-full max-w-6xl items-center gap-3 overflow-x-auto px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] md:px-10">
+          {categoryLinks.map((link, index) => {
+            return (
+              <span key={link.href} className="flex shrink-0 items-center gap-3">
+                {index > 0 && (
+                  <span className="select-none text-black" aria-hidden="true">|</span>
+                )}
+                <Link
+                  href={link.href}
+                  aria-current={isLinkActive(link.href) ? "page" : undefined}
+                  className={`transition-colors hover:text-[#2563eb] ${
+                    isLinkActive(link.href) ? "text-[#2563eb]" : "text-[#0f172a]/65"
+                  }`}
+                >
+                  {link.name}
+                </Link>
+              </span>
+            );
+          })}
+        </div>
+      </nav>
+
+      <nav
+        ref={mobileMenuRef}
+        id="mobile-navigation"
+        aria-hidden={!isMobileMenuOpen}
+        inert={!isMobileMenuOpen}
+        className={`absolute inset-x-0 top-full z-50 overflow-y-auto border-t border-[#0f172a]/10 bg-[#f8fafc] px-6 py-4 transition-[max-height,opacity,transform] duration-300 ease-out md:hidden ${
+          isMobileMenuOpen
+            ? "max-h-[calc(100dvh-4rem)] translate-y-0 opacity-100 shadow-lg"
+            : "pointer-events-none max-h-0 -translate-y-2 opacity-0 shadow-none"
+        }`}
+        aria-label="Mobile navigation"
+      >
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 href={link.href}
-                className="text-sm font-semibold"
+                aria-current={isLinkActive(link.href) ? "page" : undefined}
+                className={`text-sm font-semibold ${
+                  isLinkActive(link.href) ? "text-[#2563eb]" : "text-[#0f172a]"
+                }`}
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 {link.name}
               </Link>
             ))}
+            <div className="border-t border-[#0f172a]/15 pt-4">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0f172a]/55">
+                Categories
+              </p>
+              <div className="mt-3 flex flex-col gap-4">
+                {categoryLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={isLinkActive(link.href) ? "page" : undefined}
+                    className={`text-sm font-semibold transition-colors hover:text-[#2563eb] ${
+                      isLinkActive(link.href) ? "text-[#2563eb]" : "text-[#0f172a]"
+                    }`}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    {link.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
             <form action="/search" method="get" role="search" className="relative mt-1">
               <label htmlFor="mobile-article-search" className="sr-only">Search articles</label>
               <input
@@ -121,8 +198,7 @@ export function SiteHeader() {
               </button>
             </form>
           </div>
-        </nav>
-      )}
+      </nav>
     </header>
   );
 }

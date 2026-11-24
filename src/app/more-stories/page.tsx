@@ -12,9 +12,7 @@ export default async function MoreStoriesPage() {
   const morePosts = posts.slice(5);
   return (
     <StoryListPage
-      eyebrow="Keep reading"
       title="More stories"
-      description="A collection of more ideas and articles to explore."
       posts={morePosts}
     />
   );
