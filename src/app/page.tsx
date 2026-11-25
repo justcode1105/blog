@@ -40,7 +40,7 @@ export default async function Home() {
     .sort((a, b) => (b.views ?? 0) - (a.views ?? 0))
     .slice(0, 6);
   const latestPosts = otherPosts.slice(0, 4);
-  const categoryData = getCategories(posts);
+  const categoryData = getCategories(allPosts);
 
   const formatDate = (date?: string) =>
     date
@@ -161,7 +161,7 @@ export default async function Home() {
       )}
 
       <Suspense fallback={null}>
-        <HomeCategorySections posts={posts} categories={categoryData} />
+        <HomeCategorySections posts={allPosts} categories={categoryData} />
       </Suspense>
     </main>
   );

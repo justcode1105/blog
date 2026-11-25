@@ -31,7 +31,7 @@ export async function HomeCategorySections({
 
   const visibleCategories = getRandomCategories(categories);
   const categorySections = visibleCategories.map((category) =>
-    getPostsForCategory(posts, category.slug).slice(0, 4),
+    getPostsForCategory(posts, category.slug).slice(0, 5),
   );
   const recommendedCategories = categories.filter((category) => category.count >= 2).slice(0, 6);
   const recommendedSections = recommendedCategories.map((category) =>
@@ -113,7 +113,7 @@ export async function HomeCategorySections({
               </div>
             ) : (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {categoryPosts.slice(0, 3).map((post, index) => (
+                {categoryPosts.map((post, index) => (
                   <Link href={`/blog/${post.slug.current}`} key={post.slug.current} className="group">
                     <article>
                       {postImage(post, index + categoryIndex, { width: 640, height: 390 })}
