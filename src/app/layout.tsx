@@ -70,6 +70,22 @@ gtag('js', new Date());`}
           src="https://www.googletagmanager.com/gtm.js?id=GTM-TCP9XCLB"
           strategy="afterInteractive"
         />
+        <Script id="google-news-swg-initialization" strategy="afterInteractive">
+          {`(self.SWG_BASIC = self.SWG_BASIC || []).push(basicSubscriptions => {
+  basicSubscriptions.init({
+    type: "NewsArticle",
+    isPartOfType: ["Product"],
+    isPartOfProductId: "CAowydjNDA:openaccess",
+    clientOptions: { theme: "light", lang: "en-GB" },
+  });
+});`}
+        </Script>
+        <Script
+          id="google-news-swg-basic"
+          src="https://news.google.com/swg/js/v1/swg-basic.js"
+          type="application/javascript"
+          strategy="afterInteractive"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
