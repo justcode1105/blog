@@ -5,6 +5,7 @@ import { getPosts } from "@/lib/posts";
 export const metadata: Metadata = {
   title: "Trending",
   description: "Stories ranked by recorded readership on The DevBlog.",
+  alternates: { canonical: "/trending" },
 };
 
 export default async function TrendingPage() {

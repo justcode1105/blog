@@ -4,6 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Editorial Policy",
   description: "How The DevBlog reports, sources, reviews, and updates its technology coverage.",
+  alternates: { canonical: "/editorial-policy" },
 };
 
 export default function EditorialPolicyPage() {

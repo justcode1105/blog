@@ -5,6 +5,7 @@ import { getPosts } from "@/lib/posts";
 export const metadata: Metadata = {
   title: "More Stories",
   description: "Browse more stories published by The DevBlog.",
+  alternates: { canonical: "/more-stories" },
 };
 
 export default async function MoreStoriesPage() {

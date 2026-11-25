@@ -6,6 +6,7 @@ import { getCategories, getPosts, getPostsForCategory } from "@/lib/posts";
 export const metadata: Metadata = {
   title: "Categories",
   description: "Browse The DevBlog's technology coverage by category.",
+  alternates: { canonical: "/topics" },
 };
 
 export default async function TopicsPage() {

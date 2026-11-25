@@ -5,6 +5,7 @@ import { getPosts } from "@/lib/posts";
 export const metadata: Metadata = {
   title: "Latest Stories",
   description: "Read the latest stories published by The DevBlog.",
+  alternates: { canonical: "/latest" },
 };
 
 export default async function LatestPage() {

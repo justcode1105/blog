@@ -29,7 +29,6 @@ export const metadata: Metadata = {
     template: "%s | The DevBlog",
   },
   description: "Independent technology news, developer guides, security coverage, and practical explainers for people building with tech.",
-  alternates: { canonical: "/" },
 };
 
 export const viewport: Viewport = {

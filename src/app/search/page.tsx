@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { client } from "../../../sanity/lib/client";
 import { hasImageAsset, urlForAtMost } from "../../../sanity/lib/image";
@@ -7,6 +8,12 @@ import { slugifyCategory } from "@/lib/posts";
 import { getPostCategory } from "@/lib/categories";
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Search",
+  description: "Search The DevBlog's technology news, developer guides, and explainers.",
+  alternates: { canonical: "/search" },
+};
 
 type Post = {
   _id?: string;

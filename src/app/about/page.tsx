@@ -5,6 +5,7 @@ import { DEV_BLOG_AUTHOR } from "@/lib/editorial";
 export const metadata: Metadata = {
   title: "About",
   description: "About The DevBlog: independent technology news, developer guides, security coverage, and practical explainers.",
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {

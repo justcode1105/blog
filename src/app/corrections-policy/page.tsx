@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Corrections Policy",
   description: "How The DevBlog handles reader feedback and corrects factual errors.",
+  alternates: { canonical: "/corrections-policy" },
 };
 
 export default function CorrectionsPolicyPage() {

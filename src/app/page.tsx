@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { client } from "../../sanity/lib/client";
@@ -12,6 +13,10 @@ import {
   getPosts,
   type Post,
 } from "@/lib/posts";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 async function getLatestPollId(): Promise<string | null> {
   "use cache";

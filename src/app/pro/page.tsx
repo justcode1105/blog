@@ -4,6 +4,7 @@ export const metadata: Metadata = {
   title: "DevBlog Pro",
   description:
     "Full-depth developer tutorials, build-along guides, stack decisions, starter templates, and real cost breakdowns.",
+  alternates: { canonical: "/pro" },
 };
 
 const benefits = [
