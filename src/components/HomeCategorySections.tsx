@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { urlFor } from "../../sanity/lib/image";
+import { hasImageAsset, urlForAtMost } from "../../sanity/lib/image";
 import {
   getPostsForCategory,
   type Category,
@@ -13,7 +13,7 @@ type HomeCategorySectionsProps = {
 };
 
 function getRandomCategories(categories: Category[]): Category[] {
-  const shuffled = [...categories];
+  const shuffled = categories.filter((category) => category.count >= 2);
 
   for (let index = shuffled.length - 1; index > 0; index--) {
     const swapIndex = Math.floor(Math.random() * (index + 1));
@@ -33,7 +33,7 @@ export async function HomeCategorySections({
   const categorySections = visibleCategories.map((category) =>
     getPostsForCategory(posts, category.slug).slice(0, 4),
   );
-  const recommendedCategories = categories.slice(0, 6);
+  const recommendedCategories = categories.filter((category) => category.count >= 2).slice(0, 6);
   const recommendedSections = recommendedCategories.map((category) =>
     getPostsForCategory(posts, category.slug).slice(0, 5),
   );
@@ -41,13 +41,13 @@ export async function HomeCategorySections({
   const formatDate = (date?: string) =>
     date
       ? new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-      : "New story";
+      : "Date unavailable";
 
   const postImage = (post: Post, index: number, size: { width: number; height: number }) => (
     <div className="relative overflow-hidden bg-[#dbeafe]" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
-      {post.coverImage ? (
+      {hasImageAsset(post.coverImage) ? (
         <img
-          src={urlFor(post.coverImage).width(size.width * 2).height(size.height * 2).fit("crop").url()}
+          src={urlForAtMost(post.coverImage, size.width, size.height)}
           alt=""
           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
         />
@@ -146,6 +146,7 @@ export async function HomeCategorySections({
                   {lead && (
                     <Link href={`/blog/${lead.slug.current}`} className="group mb-4 block">
                       {postImage(lead, index, { width: 560, height: 300 })}
+                      <span className="mt-3 block text-sm font-bold leading-5 transition group-hover:text-[#2563eb]">{lead.title}</span>
                     </Link>
                   )}
                   <ul className="space-y-3">

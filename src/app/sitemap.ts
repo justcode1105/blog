@@ -8,6 +8,7 @@ type SitemapPost = {
   title: string;
   slug: { current: string };
   publishedAt?: string;
+  _updatedAt?: string;
   category?: string;
   tags?: string[];
 };
@@ -20,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.thedevblog.tech";
   const posts = isSanityConfigured
     ? await client.fetch<SitemapPost[]>(
-        `*[_type == "post" && defined(slug.current)] | order(publishedAt desc){title,slug,publishedAt,category,tags}`,
+        `*[_type == "post" && defined(slug.current)] | order(coalesce(publishedAt,_createdAt) desc){title,slug,"publishedAt":coalesce(publishedAt,_createdAt),_updatedAt,category,tags}`,
       )
     : [];
   const categories = getCategories(posts);
@@ -31,11 +32,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 1,
     },
-    ...["latest", "trending", "more-stories", "topics", "about", "contact", "privacy", "terms", "cookie-policy"].map((path) => ({
+    ...["latest", "trending", "more-stories", "topics", "about", "editorial-policy", "corrections-policy", "contact", "privacy", "terms", "cookie-policy"].map((path) => ({
       url: `${siteUrl}/${path}`,
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
+    {
+      url: `${siteUrl}/author/methembe-nyoni`,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
     ...categories.map((category) => ({
       url: `${siteUrl}/topics/${category.slug}`,
       changeFrequency: "weekly" as const,
@@ -43,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...posts.map((post) => ({
       url: `${siteUrl}/blog/${post.slug.current}`,
-      lastModified: post.publishedAt,
+      lastModified: post._updatedAt || post.publishedAt,
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),

@@ -21,7 +21,7 @@ export async function Footer() {
               The DevBlog<span className="text-[#1d4ed8]">.</span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-6 text-[#0f172a]/60">
-              An independent journal about technology, creativity, craft, and the ideas that shape how we work and build.
+              Independent technology news, developer guides, security coverage, and practical explainers.
             </p>
           </div>
 
@@ -30,6 +30,7 @@ export async function Footer() {
             <ul className="mt-4 space-y-2">
               <li><Link href="/" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Home</Link></li>
               <li><Link href="/about" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">About</Link></li>
+              <li><Link href="/author/methembe-nyoni" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Author</Link></li>
               <li><Link href="/topics" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Topics</Link></li>
               <li><Link href="/contact" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Contact</Link></li>
             </ul>
@@ -41,6 +42,8 @@ export async function Footer() {
               <li><Link href="/privacy" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Privacy Policy</Link></li>
               <li><Link href="/terms" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Terms of Service</Link></li>
               <li><Link href="/cookie-policy" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Cookie Policy</Link></li>
+              <li><Link href="/editorial-policy" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Editorial Policy</Link></li>
+              <li><Link href="/corrections-policy" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Corrections Policy</Link></li>
             </ul>
           </div>
 
@@ -65,7 +68,7 @@ export async function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between border-t border-[#0f172a]/10 pt-8 text-sm text-[#0f172a]/50 md:flex-row">
           <p>&copy; {currentYear} The DevBlog. All rights reserved.</p>
-          <p className="mt-4 md:mt-0">Designed and built with care by The DevBlog team.</p>
+          <p className="mt-4 md:mt-0">Published and maintained by Methembe Nyoni.</p>
         </div>
       </div>
     </footer>

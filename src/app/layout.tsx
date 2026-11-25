@@ -7,6 +7,7 @@ import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { PwaRegistration } from "@/components/PwaRegistration";
 import { SiteHeader } from "@/components/SiteHeader";
+import { DEV_BLOG_AUTHOR } from "@/lib/editorial";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,10 +25,10 @@ export const metadata: Metadata = {
     "google-adsense-account": "ca-pub-4986824072769594",
   },
   title: {
-    default: "The DevBlog",
+    default: "The DevBlog | Tech News & Developer Guides",
     template: "%s | The DevBlog",
   },
-  description: "Practical ideas and stories about creativity, craft, technology, and the beautifully ordinary.",
+  description: "Independent technology news, developer guides, security coverage, and practical explainers for people building with tech.",
   alternates: { canonical: "/" },
 };
 
@@ -43,8 +44,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     "@id": `${siteUrl}/#organization`,
     name: "The DevBlog",
     url: siteUrl,
-    description: "An independent journal about creativity, craft, technology, and the beautifully ordinary.",
+    description: "Independent technology news, developer guides, security coverage, and practical explainers for people building with tech.",
     sameAs: ["https://github.com/justcode1105"],
+    founder: { "@id": `${siteUrl}${DEV_BLOG_AUTHOR.slug}#person` },
   };
 
   return (

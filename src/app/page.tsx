@@ -3,7 +3,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { client } from "../../sanity/lib/client";
 import { isSanityConfigured } from "../../sanity/env";
-import { urlFor } from "../../sanity/lib/image";
+import { hasImageAsset, urlForAtMost } from "../../sanity/lib/image";
+import { getPostCategory } from "@/lib/categories";
 import { HomeCategorySections } from "@/components/HomeCategorySections";
 import { Poll } from "@/components/Poll";
 import {
@@ -25,10 +26,12 @@ async function getLatestPollId(): Promise<string | null> {
 }
 
 export default async function Home() {
-  const posts = (await getPosts()).slice(0, 20);
+  const allPosts = await getPosts();
+  const posts = allPosts.slice(0, 20);
   const pollId = await getLatestPollId();
   const [leadPost, ...otherPosts] = posts;
-  const trendingPosts = [...otherPosts]
+  const trendingPosts = [...allPosts]
+    .filter((post) => (post.views ?? 0) > 0)
     .sort((a, b) => (b.views ?? 0) - (a.views ?? 0))
     .slice(0, 6);
   const latestPosts = otherPosts.slice(0, 4);
@@ -37,13 +40,13 @@ export default async function Home() {
   const formatDate = (date?: string) =>
     date
       ? new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-      : "New story";
+      : "Date unavailable";
 
   const postImage = (post: Post, index: number, size: { width: number; height: number }) => (
     <div className="relative overflow-hidden bg-[#dbeafe]" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
-      {post.coverImage ? (
+      {hasImageAsset(post.coverImage) ? (
         <img
-          src={urlFor(post.coverImage).width(size.width * 2).height(size.height * 2).fit("crop").url()}
+          src={urlForAtMost(post.coverImage, size.width, size.height)}
           alt=""
           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
         />
@@ -80,7 +83,7 @@ export default async function Home() {
                 {postImage(leadPost, 0, { width: 1200, height: 650 })}
                 <div className="pt-5">
                   <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#2563eb]">
-                    {leadPost.tags?.[0] || "Featured story"} <span className="px-1 text-[#0f172a]/30">•</span> {formatDate(leadPost.publishedAt)}
+                    {getPostCategory(leadPost).name} <span className="px-1 text-[#0f172a]/30">•</span> {formatDate(leadPost.publishedAt)}
                   </p>
                   <h2 className="max-w-3xl text-4xl font-bold leading-[1.02] tracking-[-0.055em] md:text-6xl">{leadPost.title}</h2>
                   {leadPost.excerpt && <p className="mt-4 max-w-2xl text-lg leading-7 text-[#0f172a]/65">{leadPost.excerpt}</p>}
@@ -91,7 +94,7 @@ export default async function Home() {
             <aside id="trending" className="border-t-2 border-[#0f172a] lg:border-l-2 lg:border-t-0 lg:pl-6">
               <div className="flex items-center justify-between border-b border-[#0f172a]/15 py-3">
                 <h2 className="text-xl font-bold tracking-[-0.04em]">Trending now</h2>
-                <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#2563eb]">Top reads</span>
+                <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#2563eb]">Most read</span>
               </div>
               <div>
                 {trendingPosts.map((post, index) => (
@@ -100,11 +103,16 @@ export default async function Home() {
                       <span className="text-3xl font-bold leading-none text-[#2563eb]/40">{String(index + 1).padStart(2, "0")}</span>
                       <div>
                         <h3 className="font-bold leading-5 transition group-hover:text-[#2563eb]">{post.title}</h3>
-                        <p className="mt-2 text-xs text-[#0f172a]/55">{post.tags?.[0] || "The DevBlog"} <span className="px-1">•</span> {formatDate(post.publishedAt)}</p>
+                        <p className="mt-2 text-xs text-[#0f172a]/55">{getPostCategory(post).name} <span className="px-1">•</span> {formatDate(post.publishedAt)}</p>
                       </div>
                     </article>
                   </Link>
                 ))}
+                {!trendingPosts.length && (
+                  <p className="py-5 text-sm leading-6 text-[#0f172a]/60">
+                    Most-read rankings will appear once enough readership data is available.
+                  </p>
+                )}
               </div>
             </aside>
           </div>
@@ -120,14 +128,13 @@ export default async function Home() {
               <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#2563eb]">Fresh from the newsroom</p>
               <h2 className="text-3xl font-bold tracking-[-0.05em] md:text-4xl">Latest stories</h2>
             </div>
-            <span className="text-sm text-[#0f172a]/55">{posts.length} articles</span>
           </div>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {latestPosts.map((post, index) => (
               <Link href={`/blog/${post.slug.current}`} key={post.slug.current} className="group">
                 <article>
                   <div className="mb-4 aspect-[4/3] overflow-hidden">{postImage(post, index + 1, { width: 640, height: 480 })}</div>
-                  <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">{post.tags?.[0] || "Story"}</p>
+                  <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">{getPostCategory(post).name}</p>
                   <h3 className="text-xl font-bold leading-tight tracking-[-0.03em] transition group-hover:text-[#2563eb]">{post.title}</h3>
                   {post.excerpt && <p className="mt-2 text-sm leading-6 text-[#0f172a]/60">{post.excerpt}</p>}
                   <time className="mt-3 block text-xs text-[#0f172a]/50">{formatDate(post.publishedAt)}</time>

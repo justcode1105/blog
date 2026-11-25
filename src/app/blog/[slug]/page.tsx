@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { PortableText, toPlainText } from "@portabletext/react";
 import { cacheLife, cacheTag } from "next/cache";
+import type { SanityImageSource } from "@sanity/image-url";
 import { client } from "../../../../sanity/lib/client";
-import { urlFor } from "../../../../sanity/lib/image";
+import { hasImageAsset, imageSizeAtMost, urlForAtMost } from "../../../../sanity/lib/image";
 import { isSanityConfigured } from "../../../../sanity/env";
+import { getPostCategory } from "@/lib/categories";
+import { DEV_BLOG_AUTHOR } from "@/lib/editorial";
 import { ShareButtons } from "@/components/ShareButtons";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { portableTextComponents } from "@/components/PortableTextComponents";
@@ -22,9 +26,15 @@ type Post = {
   seoTitle?: string;
   seoDescription?: string;
   keywords?: string[];
+  _createdAt?: string;
+  _updatedAt?: string;
   publishedAt?: string;
-  coverImage?: unknown;
+  category?: string;
+  coverImage?: SanityImageSource;
   tags?: string[];
+  sources?: Array<{ title: string; url: string }>;
+  correctionNote?: string;
+  correctionDate?: string;
   body?: Array<{
     _type?: string;
     style?: string;
@@ -44,7 +54,7 @@ async function getPost(slug: string): Promise<Post | null> {
 
   if (!isSanityConfigured) return null;
   const post = await client.fetch<Post | null>(
-    `*[_type == "post" && slug.current == $slug][0]{_id,title,excerpt,seoTitle,seoDescription,keywords,publishedAt,coverImage,tags,body,author->{name,bio,github}}`,
+    `*[_type == "post" && slug.current == $slug][0]{_id,_createdAt,_updatedAt,title,excerpt,seoTitle,seoDescription,keywords,"publishedAt":coalesce(publishedAt,_createdAt),category,coverImage{...,asset->{_id,metadata{dimensions}}},tags,sources[]{title,url},correctionNote,correctionDate,body,author->{name,bio,github}}`,
     { slug },
   );
   return post;
@@ -69,7 +79,7 @@ async function getRelatedPosts(post: Post): Promise<RelatedPost[]> {
       slug,
       excerpt,
       publishedAt,
-      coverImage,
+      coverImage{...,asset->{_id,metadata{dimensions}}},
       tags
     }`,
     { postId: post._id, tags: post.tags },
@@ -88,7 +98,7 @@ async function getRelatedPosts(post: Post): Promise<RelatedPost[]> {
   }
   return client.fetch<RelatedPost[]>(
     `*[_type == "post" && _id != $postId] | order(publishedAt desc)[0...6]{
-      _id,title,slug,excerpt,publishedAt,coverImage
+      _id,title,slug,excerpt,publishedAt,coverImage{...,asset->{_id,metadata{dimensions}}}
     }`,
     { postId: post._id },
   );
@@ -140,13 +150,8 @@ export async function generateMetadata({
     post.seoDescription ||
     post.excerpt ||
     `Read ${post.title} on The DevBlog.`;
-  const imageUrl = post.coverImage
-    ? urlFor(post.coverImage)
-        .width(1200)
-        .height(630)
-        .fit("crop")
-        .quality(80)
-        .url()
+  const imageUrl = hasImageAsset(post.coverImage)
+    ? urlForAtMost(post.coverImage, 1200, 630)
     : `/${`blog/${slug}/opengraph-image`}`;
 
   return {
@@ -161,14 +166,14 @@ export async function generateMetadata({
       images: [
         {
           url: imageUrl,
-          width: 1200,
-          height: 630,
+          width: hasImageAsset(post.coverImage) ? imageSizeAtMost(post.coverImage, 1200, 630).width : 1200,
+          height: hasImageAsset(post.coverImage) ? imageSizeAtMost(post.coverImage, 1200, 630).height : 630,
           alt: post.title,
         },
       ],
       publishedTime: post.publishedAt,
-      modifiedTime: post.publishedAt,
-      section: post.tags?.[0],
+      modifiedTime: post._updatedAt || post.publishedAt,
+      section: getPostCategory(post).name,
       tags: post.tags,
     },
     twitter: {
@@ -193,31 +198,39 @@ export default async function ArticlePage({
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.thedevblog.tech";
   const shareUrl = `${siteUrl}/blog/${slug}`;
   const articleContent = post.body ? toPlainText(post.body as never) : "";
-  const authorName = post.author?.name || "methembedev";
-  const authorUrl = post.author?.github || "https://github.com/justcode1105";
+  const storedAuthorName = post.author?.name?.trim();
+  const isSiteAuthor =
+    !storedAuthorName || storedAuthorName.toLowerCase() === "methembedev";
+  const authorName = isSiteAuthor ? DEV_BLOG_AUTHOR.name : storedAuthorName;
+  const authorBio = isSiteAuthor ? DEV_BLOG_AUTHOR.bio : post.author?.bio;
+  const authorUrl = `${siteUrl}${DEV_BLOG_AUTHOR.slug}`;
   const questionAnswers = getQuestionAnswers(post.body);
-  const articleImage = post.coverImage
-    ? urlFor(post.coverImage).width(1200).height(630).fit("crop").quality(80).url()
+  const publishedAt = post.publishedAt || post._createdAt;
+  const modifiedAt = post._updatedAt || publishedAt;
+  const sectionName = getPostCategory(post).name;
+  const articleImage = hasImageAsset(post.coverImage)
+    ? urlForAtMost(post.coverImage, 1200, 630)
     : `${siteUrl}/icon-512x512.png`;
   const articleSchema = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "NewsArticle",
     "@id": `${shareUrl}#article`,
     headline: post.title,
     description: post.excerpt,
     url: shareUrl,
     mainEntityOfPage: shareUrl,
-    datePublished: post.publishedAt,
-    dateModified: post.publishedAt,
+    datePublished: publishedAt,
+    dateModified: modifiedAt,
     keywords: post.keywords?.join(", "),
-    articleSection: post.tags?.[0],
+    articleSection: sectionName,
     wordCount: articleContent ? articleContent.split(/\s+/).filter(Boolean).length : undefined,
     image: articleImage,
     author: {
       "@type": "Person",
+      "@id": `${siteUrl}${DEV_BLOG_AUTHOR.slug}#person`,
       name: authorName,
       url: authorUrl,
-      description: post.author?.bio,
+      description: authorBio,
     },
     publisher: { "@id": `${siteUrl}/#organization` },
   };
@@ -294,19 +307,40 @@ export default async function ArticlePage({
             {post.excerpt && (
               <p className="mx-auto mt-7 max-w-2xl text-xl leading-8 text-[#0f172a]/65">{post.excerpt}</p>
             )}
-            {post.publishedAt && (
-              <p className="mt-6 text-sm font-semibold text-[#0f172a]/45">
-                {new Date(post.publishedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
-              </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm font-semibold text-[#0f172a]/55">
+              {publishedAt && (
+                <p>
+                  Published{" "}
+                  <time dateTime={publishedAt}>
+                    {new Date(publishedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                  </time>
+                </p>
+              )}
+              {modifiedAt && modifiedAt !== publishedAt && (
+                <p>
+                  Updated{" "}
+                  <time dateTime={modifiedAt}>
+                    {new Date(modifiedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                  </time>
+                </p>
+              )}
+            </div>
+            {post.correctionNote && (
+              <aside className="mx-auto mt-6 max-w-3xl rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-left text-sm leading-6 text-amber-950" aria-label="Correction notice">
+                <p className="font-bold">
+                  Correction{post.correctionDate ? ` — ${new Date(post.correctionDate).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}` : ""}:
+                </p>
+                <p className="mt-1">{post.correctionNote}</p>
+              </aside>
             )}
           </header>
 
           <div className="grid gap-10 lg:grid-cols-[minmax(0,720px)_280px] lg:justify-between">
             <div className="min-w-0">
               <div className="aspect-[16/9] overflow-hidden rounded-[2rem] bg-[#dbeafe]">
-                {post.coverImage ? (
+                {hasImageAsset(post.coverImage) ? (
                   <img
-                    src={urlFor(post.coverImage).width(1600).height(900).fit("crop").url()}
+                    src={urlForAtMost(post.coverImage, 1600, 900)}
                     alt={post.title}
                     className="h-full w-full object-cover"
                   />
@@ -323,16 +357,34 @@ export default async function ArticlePage({
                 )}
               </div>
 
+              {post.sources?.length ? (
+                <section className="mx-auto mt-10 max-w-2xl border-t border-[#0f172a]/10 pt-6" aria-labelledby="primary-sources-heading">
+                  <h2 id="primary-sources-heading" className="text-lg font-bold">Primary sources</h2>
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6">
+                    {post.sources.map((source) => (
+                      <li key={source.url}>
+                        <a
+                          href={source.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#1d4ed8] underline underline-offset-2"
+                        >
+                          {source.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+
               <FeedbackForm postId={post._id || `article:${slug}`} />
               <CommentSection postId={post._id || `article:${slug}`} />
               {isSanityConfigured && process.env.SANITY_API_WRITE_TOKEN && <ViewTracker slug={slug} />}
 
               <footer className="mx-auto mt-14 flex max-w-2xl items-center justify-between border-t border-[#0f172a]/10 pt-7">
                 <div>
-                  <p className="font-bold">Written by {authorName}</p>
-                  {post.author?.bio && (
-                    <p className="mt-2 max-w-md text-sm leading-6 text-[#0f172a]/65">{post.author.bio}</p>
-                  )}
+                  <p className="font-bold">Written by <Link href={DEV_BLOG_AUTHOR.slug} className="underline underline-offset-2">{authorName}</Link></p>
+                  <p className="mt-2 max-w-md text-sm leading-6 text-[#0f172a]/65">{authorBio}</p>
                 </div>
                 <ShareButtons
                   url={shareUrl}

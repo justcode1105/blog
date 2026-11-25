@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "The DevBlog",
     short_name: "DevBlog",
     description:
-      "Practical ideas and stories about creativity, craft, technology, and the beautifully ordinary.",
+      "Independent technology news, developer guides, security coverage, and practical explainers.",
     start_url: "/",
     scope: "/",
     display: "standalone",

@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { client } from "../../sanity/lib/client";
 import { isSanityConfigured } from "../../sanity/env";
+import type { SanityImageSource } from "@sanity/image-url";
 import { getPostCategory, POST_CATEGORIES } from "@/lib/categories";
 
 export type Post = {
@@ -10,10 +11,15 @@ export type Post = {
   slug: { current: string };
   excerpt?: string;
   publishedAt?: string;
-  coverImage?: unknown;
+  coverImage?: SanityImageSource;
   category?: string;
   tags?: string[];
   views?: number;
+  _updatedAt?: string;
+  author?: {
+    _id?: string;
+    name?: string;
+  };
 };
 
 export async function getPosts(): Promise<Post[]> {
@@ -27,7 +33,10 @@ export async function getPosts(): Promise<Post[]> {
     `*[_type == "post" &&
       (publishedAt == null || publishedAt <= $now)]
       | order(coalesce(publishedAt, _createdAt) desc){
-        _id,_createdAt,title,slug,excerpt,publishedAt,coverImage,category,tags,views
+        _id,_createdAt,_updatedAt,title,slug,excerpt,
+        "publishedAt": coalesce(publishedAt, _createdAt),
+        coverImage{...,asset->{_id,metadata{dimensions}}},category,tags,views,
+        "author": author->{_id,name}
       }`,
     { now },
   );

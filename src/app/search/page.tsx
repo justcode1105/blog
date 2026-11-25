@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
 import { client } from "../../../sanity/lib/client";
-import { urlFor } from "../../../sanity/lib/image";
+import { hasImageAsset, urlForAtMost } from "../../../sanity/lib/image";
 import { isSanityConfigured } from "../../../sanity/env";
 import { slugifyCategory } from "@/lib/posts";
+import { getPostCategory } from "@/lib/categories";
 
 export const instant = false;
 
@@ -16,7 +17,9 @@ type Post = {
   seoDescription?: string;
   keywords?: string[];
   publishedAt?: string;
-  coverImage?: unknown;
+  _updatedAt?: string;
+  coverImage?: import("@sanity/image-url").SanityImageSource;
+  category?: string;
   tags?: string[];
   body?: unknown[];
   author?: {
@@ -32,7 +35,7 @@ async function getPosts(): Promise<Post[]> {
 
   if (!isSanityConfigured) return [];
   return client.fetch<Post[]>(
-    `*[_type == "post"] | order(publishedAt desc){_id,title,slug,excerpt,seoTitle,seoDescription,keywords,publishedAt,coverImage,tags,body,author->{name,bio}}`,
+    `*[_type == "post"] | order(coalesce(publishedAt, _createdAt) desc){_id,_updatedAt,title,slug,excerpt,seoTitle,seoDescription,keywords,"publishedAt":coalesce(publishedAt,_createdAt),coverImage{...,asset->{_id,metadata{dimensions}}},category,tags,body,author->{name,bio}}`,
   );
 }
 
@@ -88,7 +91,7 @@ export default async function SearchPage({
   const formatDate = (date?: string) =>
     date
       ? new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-      : "New story";
+      : "Date unavailable";
 
   return (
     <main className="mx-auto w-full max-w-4xl px-6 pb-20 pt-12 md:px-10 md:pt-16">
@@ -130,9 +133,9 @@ export default async function SearchPage({
                   className="group grid gap-5 border-b border-[#0f172a]/15 py-6 sm:grid-cols-[160px_1fr]"
                 >
                   <div className="aspect-[16/10] overflow-hidden rounded-xl bg-[#dbeafe]">
-                    {post.coverImage ? (
+                    {hasImageAsset(post.coverImage) ? (
                       <img
-                        src={urlFor(post.coverImage).width(640).height(400).fit("crop").url()}
+                        src={urlForAtMost(post.coverImage, 640, 400)}
                         alt=""
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
                       />
@@ -142,7 +145,7 @@ export default async function SearchPage({
                   </div>
                   <article>
                     <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">
-                      {post.tags?.[0] || "Story"}
+                      {getPostCategory(post).name}
                     </p>
                     <h2 className="text-2xl font-bold leading-tight tracking-[-0.035em] transition group-hover:text-[#2563eb]">
                       {post.title}

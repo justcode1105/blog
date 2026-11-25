@@ -7,7 +7,5 @@ type StoryListPageProps = {
 };
 
 export function StoryListPage({ title, posts }: StoryListPageProps) {
-  return (
-    <EditorialStoryPage title={title} sectionLabel={title} posts={posts} />
-  );
+  return <EditorialStoryPage title={title} posts={posts} />;
 }

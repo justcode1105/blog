@@ -76,6 +76,52 @@ export const postType = defineType({
       options: { layout: "tags" },
     }),
     defineField({
+      name: "sources",
+      title: "Primary sources",
+      type: "array",
+      of: [
+        {
+          type: "object",
+          fields: [
+            defineField({
+              name: "title",
+              title: "Source title",
+              type: "string",
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "url",
+              title: "Source URL",
+              type: "url",
+              validation: (rule) => rule.required(),
+            }),
+          ],
+        },
+      ],
+      description:
+        "Add verifiable primary reporting sources (for example, an official announcement, filing, or advisory). Link the source in the relevant paragraph and list it here.",
+      validation: (rule) => rule.required().min(1),
+    }),
+    defineField({
+      name: "correctionNote",
+      title: "Correction notice",
+      type: "text",
+      rows: 3,
+      description: "For a significant factual correction, explain what changed. This notice appears at the top of the article.",
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          !value || context.document?.correctionDate
+            ? true
+            : "Set a correction date for this notice.",
+        ),
+    }),
+    defineField({
+      name: "correctionDate",
+      title: "Correction date",
+      type: "datetime",
+      hidden: ({ document }) => !document?.correctionNote,
+    }),
+    defineField({
       name: "publishedAt",
       title: "Published at",
       type: "datetime",
@@ -99,7 +145,26 @@ export const postType = defineType({
       title: "Body",
       type: "array",
       of: [
-        { type: "block" },
+        {
+          type: "block",
+          marks: {
+            annotations: [
+              {
+                name: "link",
+                title: "External link",
+                type: "object",
+                fields: [
+                  defineField({
+                    name: "href",
+                    title: "URL",
+                    type: "url",
+                    validation: (rule) => rule.required(),
+                  }),
+                ],
+              },
+            ],
+          },
+        },
         {
           type: "image",
           title: "Image",

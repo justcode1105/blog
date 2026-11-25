@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { urlFor } from "../../sanity/lib/image";
+import type { SanityImageSource } from "@sanity/image-url";
+import { hasImageAsset, urlForAtMost } from "../../sanity/lib/image";
 
 export type RelatedPost = {
   _id: string;
@@ -7,7 +8,7 @@ export type RelatedPost = {
   slug: { current: string };
   excerpt?: string;
   publishedAt?: string;
-  coverImage?: unknown;
+  coverImage?: SanityImageSource;
   tags?: string[];
 };
 
@@ -31,9 +32,9 @@ export function RelatedPosts({
             {posts.slice(0, 5).map((post) => (
               <Link key={post._id} href={`/blog/${post.slug.current}`} className="group">
                 <div className="mb-3 aspect-[16/9] overflow-hidden rounded-xl bg-[#dbeafe]">
-                  {post.coverImage ? (
+                  {hasImageAsset(post.coverImage) ? (
                     <img
-                      src={urlFor(post.coverImage).width(560).height(315).fit("crop").url()}
+                      src={urlForAtMost(post.coverImage, 560, 315)}
                       alt=""
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
                     />
@@ -62,9 +63,9 @@ export function RelatedPosts({
         {posts.map((post) => (
           <Link key={post._id} href={`/blog/${post.slug.current}`} className="group">
             <div className="mb-3 aspect-[16/9] overflow-hidden rounded-xl bg-[#dbeafe]">
-              {post.coverImage ? (
+              {hasImageAsset(post.coverImage) ? (
                 <img
-                  src={urlFor(post.coverImage).width(560).height(315).fit("crop").url()}
+                  src={urlForAtMost(post.coverImage, 560, 315)}
                   alt=""
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
                 />

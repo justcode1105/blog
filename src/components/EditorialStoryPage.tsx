@@ -1,16 +1,14 @@
 import Link from "next/link";
-import { urlFor } from "../../sanity/lib/image";
+import { hasImageAsset, urlForAtMost } from "../../sanity/lib/image";
 import type { Post } from "@/lib/posts";
 
 type EditorialStoryPageProps = {
   title: string;
-  sectionLabel: string;
   posts: Post[];
 };
 
 export function EditorialStoryPage({
   title,
-  sectionLabel,
   posts,
 }: EditorialStoryPageProps) {
   const [lead, ...remainingPosts] = posts;
@@ -30,9 +28,6 @@ export function EditorialStoryPage({
           <section className="grid gap-6 border-b border-[#0f172a]/20 py-7 md:grid-cols-[minmax(220px,.65fr)_minmax(0,1.35fr)] md:gap-8">
             <Link href={`/blog/${lead.slug.current}`} className="group order-2 md:order-1">
               <article className="flex h-full flex-col justify-center">
-                <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">
-                  {sectionLabel} / Top story
-                </p>
                 <h2 className="text-3xl font-bold leading-tight tracking-[-0.045em] transition group-hover:text-[#2563eb] md:text-4xl">
                   {lead.title}
                 </h2>
@@ -49,9 +44,9 @@ export function EditorialStoryPage({
 
             <Link href={`/blog/${lead.slug.current}`} className="group order-1 md:order-2">
               <div className="aspect-[16/9] overflow-hidden bg-[#dbeafe]">
-                {lead.coverImage ? (
+                {hasImageAsset(lead.coverImage) ? (
                   <img
-                    src={urlFor(lead.coverImage).width(1400).height(790).fit("crop").url()}
+                    src={urlForAtMost(lead.coverImage, 1400, 790)}
                     alt=""
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                   />
@@ -64,16 +59,13 @@ export function EditorialStoryPage({
 
           {secondaryPosts.length > 0 && (
             <section className="grid gap-x-6 md:grid-cols-3">
-              {secondaryPosts.map((post, index) => (
+              {secondaryPosts.map((post) => (
                 <Link
                   key={post._id || post.slug.current}
                   href={`/blog/${post.slug.current}`}
                   className="group border-b border-[#0f172a]/15 py-5 md:border-r md:px-5 md:first:pl-0 md:last:border-r-0 md:last:pr-0"
                 >
                   <article>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[#2563eb]">
-                      {sectionLabel} / {String(index + 2).padStart(2, "0")}
-                    </p>
                     <h2 className="text-lg font-bold leading-snug transition group-hover:text-[#2563eb]">
                       {post.title}
                     </h2>
@@ -102,9 +94,9 @@ export function EditorialStoryPage({
                   >
                     <article>
                       <div className="mb-3 aspect-[4/3] overflow-hidden bg-[#dbeafe]">
-                        {post.coverImage ? (
+                        {hasImageAsset(post.coverImage) ? (
                           <img
-                            src={urlFor(post.coverImage).width(720).height(540).fit("crop").url()}
+                            src={urlForAtMost(post.coverImage, 720, 540)}
                             alt=""
                             className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                           />

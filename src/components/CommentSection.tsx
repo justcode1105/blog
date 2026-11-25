@@ -65,6 +65,9 @@ export function CommentSection({ postId }: { postId: string }) {
   return (
     <section className="mx-auto mt-12 max-w-2xl border-t border-[#0f172a]/10 pt-10">
       <h2 className="text-2xl font-bold tracking-tight">Comments</h2>
+      <p className="mt-2 text-sm leading-6 text-[#0f172a]/60">
+        Comments are reviewed before they appear. Links are displayed as plain text and are not clickable.
+      </p>
 
       {comments.length > 0 && (
         <div className="mt-6 space-y-4">

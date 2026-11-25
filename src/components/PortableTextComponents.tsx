@@ -32,6 +32,18 @@ function getYouTubeEmbedUrl(value: { url?: string }) {
 }
 
 export const portableTextComponents: PortableTextComponents = {
+  marks: {
+    link: ({ children, value }) => (
+      <a
+        href={value?.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-[#1d4ed8] underline underline-offset-2"
+      >
+        {children}
+      </a>
+    ),
+  },
   block: {
     h2: ({ children }) => (
       <h2 id={headingId(children)} className="scroll-mt-24 font-bold">

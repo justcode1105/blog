@@ -24,7 +24,7 @@ export async function generateMetadata({
   if (!categoryName) return {};
   return {
     title: `${categoryName} Articles`,
-    description: `Read The DevBlog articles in the ${categoryName} category.`,
+    description: `Read The DevBlog's ${categoryName} technology news, guides, and explainers.`,
     alternates: { canonical: `/topics/${categorySlug}` },
   };
 }
@@ -47,7 +47,6 @@ export default async function CategoryPage({
   return (
     <EditorialStoryPage
       title={categoryName}
-      sectionLabel={categoryName}
       posts={categoryPosts}
     />
   );
