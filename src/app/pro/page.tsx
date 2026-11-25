@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { NewsletterForm } from "@/components/NewsletterForm";
 
 export const metadata: Metadata = {
   title: "DevBlog Pro",
@@ -29,10 +27,6 @@ const benefits = [
     title: "Real cost breakdowns",
     text: "Pricing at different scales, free-tier limits, and the points where your bill starts to climb.",
   },
-  {
-    title: "Members-only newsletter",
-    text: "A short, regular edition covering the best finds and what is being built next.",
-  },
 ];
 
 export default function ProPage() {
@@ -58,7 +52,7 @@ export default function ProPage() {
             <span className="pb-1 text-sm text-[#0f172a]/60">per month</span>
           </div>
           <p className="mt-4 text-sm leading-6 text-[#0f172a]/65">
-            Cancel anytime. Includes all Pro articles, build-alongs, starter repos, and the members-only edition.
+            Cancel anytime. Includes all Pro articles, build-alongs, starter repos, and stack decision guides.
           </p>
           <a
             href={checkoutUrl}
@@ -66,9 +60,6 @@ export default function ProPage() {
           >
             Join DevBlog Pro
           </a>
-          <Link href="/newsletter" className="mt-4 block text-center text-sm font-semibold text-[#2563eb]">
-            Join the free newsletter instead
-          </Link>
         </div>
       </section>
 
@@ -81,14 +72,6 @@ export default function ProPage() {
             </article>
           ))}
         </div>
-      </section>
-
-      <section className="grid gap-8 py-12 md:grid-cols-2 md:items-end">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#2563eb]">Stay close</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-[-0.05em]">Get member updates and new-guide alerts.</h2>
-        </div>
-        <NewsletterForm />
       </section>
     </main>
   );

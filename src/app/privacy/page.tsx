@@ -28,8 +28,8 @@ export default function PrivacyPage() {
         <p>We use Sanity to store and deliver published content. Content delivery may involve processing limited technical information necessary to serve the site.</p>
         <h2>Feedback and polls</h2>
         <p>Article feedback and poll votes are submitted to Sanity for aggregation. A poll vote may also be remembered in your browser&apos;s local storage so the same browser cannot submit a repeated vote through this interface.</p>
-        <h2>Newsletter</h2>
-        <p>If you subscribe, we use Resend to store your email address and send newsletter messages you requested. We do not sell newsletter addresses. You can unsubscribe using the link included in every newsletter email, or contact <a href="mailto:info@thedevblog.tech">info@thedevblog.tech</a> for help.</p>
+        <h2>Google subscriptions</h2>
+        <p>Google Reader Revenue Manager may provide subscription features on this site. If you use those features, Google processes your information under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google&apos;s Privacy Policy</a>.</p>
         <h2>Data retention and your choices</h2>
         <p>We retain information only for as long as needed for the purposes described above, unless a longer period is required by law. You may contact us to ask questions about information submitted through the site or to request correction or deletion where applicable.</p>
         <h2>Contact</h2>

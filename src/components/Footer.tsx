@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { GitHubIcon } from "./SocialIcons";
-import { FooterNewsletter } from "./FooterNewsletter";
 
 async function getCurrentYear() {
   "use cache";
@@ -16,7 +15,7 @@ export async function Footer() {
   return (
     <footer className="mt-auto border-t border-[#0f172a]/10 bg-[#eff6ff]">
       <div className="mx-auto w-full max-w-6xl px-6 py-12 md:px-10">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           <div>
             <Link href="/" className="text-xl font-bold tracking-[-0.04em]">
               The DevBlog<span className="text-[#1d4ed8]">.</span>
@@ -62,8 +61,6 @@ export async function Footer() {
               </li>
             </ul>
           </div>
-
-          <FooterNewsletter />
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between border-t border-[#0f172a]/10 pt-8 text-sm text-[#0f172a]/50 md:flex-row">

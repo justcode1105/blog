@@ -81,12 +81,6 @@ export const postType = defineType({
       type: "datetime",
     }),
     defineField({
-      name: "newsletterSentAt",
-      title: "Newsletter sent at",
-      type: "datetime",
-      readOnly: true,
-    }),
-    defineField({
       name: "views",
       title: "Views",
       type: "number",

@@ -6,7 +6,6 @@ import { isSanityConfigured } from "../../sanity/env";
 import { urlFor } from "../../sanity/lib/image";
 import { HomeCategorySections } from "@/components/HomeCategorySections";
 import { Poll } from "@/components/Poll";
-import { NewsletterSignupSection } from "@/components/NewsletterSignupSection";
 import {
   getCategories,
   getPosts,
@@ -148,8 +147,6 @@ export default async function Home() {
           </div>
         </section>
       )}
-
-      <NewsletterSignupSection />
 
       <Suspense fallback={null}>
         <HomeCategorySections posts={posts} categories={categoryData} />
