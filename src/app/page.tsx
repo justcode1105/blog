@@ -69,10 +69,6 @@ export default async function Home() {
             <h1 className="text-4xl font-bold tracking-[-0.06em] md:text-6xl">Today&apos;s news</h1>
           </div>
           <div className="max-w-md text-sm leading-6 text-[#0f172a]/60 md:text-right">
-            <p>Security, cloud, AI, and developer-tool news for developers—with practical steps for what to check, patch, or build.</p>
-            <Link href="/feed.xml" className="mt-1 inline-block font-bold text-[#2563eb] hover:underline">
-              Subscribe via RSS
-            </Link>
           </div>
         </div>
 
