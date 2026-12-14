@@ -33,6 +33,7 @@ type Post = {
   coverImage?: SanityImageSource;
   tags?: string[];
   sources?: Array<{ title: string; url: string }>;
+  originalContribution?: string;
   correctionNote?: string;
   correctionDate?: string;
   body?: Array<{
@@ -54,7 +55,7 @@ async function getPost(slug: string): Promise<Post | null> {
 
   if (!isSanityConfigured) return null;
   const post = await client.fetch<Post | null>(
-    `*[_type == "post" && slug.current == $slug][0]{_id,_createdAt,_updatedAt,title,excerpt,seoTitle,seoDescription,keywords,"publishedAt":coalesce(publishedAt,_createdAt),category,coverImage{...,asset->{_id,metadata{dimensions}}},tags,sources[]{title,url},correctionNote,correctionDate,body,author->{name,bio,github}}`,
+    `*[_type == "post" && slug.current == $slug][0]{_id,_createdAt,_updatedAt,title,excerpt,seoTitle,seoDescription,keywords,"publishedAt":coalesce(publishedAt,_createdAt),category,coverImage{...,asset->{_id,metadata{dimensions}}},tags,sources[]{title,url},originalContribution,correctionNote,correctionDate,body,author->{name,bio,github}}`,
     { slug },
   );
   return post;
@@ -306,6 +307,12 @@ export default async function ArticlePage({
             </div>
             {post.excerpt && (
               <p className="mx-auto mt-7 max-w-2xl text-xl leading-8 text-[#0f172a]/65">{post.excerpt}</p>
+            )}
+            {post.originalContribution && (
+              <aside className="mx-auto mt-6 max-w-2xl rounded-2xl border border-[#2563eb]/20 bg-[#eff6ff] px-5 py-4 text-left">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1d4ed8]">The practical takeaway</p>
+                <p className="mt-2 text-sm leading-6 text-[#0f172a]/75">{post.originalContribution}</p>
+              </aside>
             )}
             <div className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm font-semibold text-[#0f172a]/55">
               {publishedAt && (

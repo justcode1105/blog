@@ -4,7 +4,7 @@ import { DEV_BLOG_AUTHOR } from "@/lib/editorial";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "About The DevBlog: independent technology news, developer guides, security coverage, and practical explainers.",
+  description: "The DevBlog covers security, cloud, AI, and developer tools with practical explainers for people who build with technology.",
   alternates: { canonical: "/about" },
 };
 
@@ -13,7 +13,7 @@ export default function AboutPage() {
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 pb-20 pt-12 md:px-10 md:pt-16">
       <h1 className="text-5xl font-bold leading-[0.98] tracking-[-0.06em] md:text-7xl">About The DevBlog</h1>
       <div className="mt-8 space-y-8 text-lg leading-8 text-[#0f172a]/75">
-        <p>The DevBlog is an independent technology news and explainer site. We cover AI and machine learning, cybersecurity, software and developer tools, cloud and DevOps, mobile and gadgets, and the business of tech.</p>
+        <p>The DevBlog is an independent technology news and explainer site for people who build with technology. Our priority is cybersecurity, cloud and DevOps, AI, and developer tools; we also cover wider tech business and consumer technology when it matters to builders.</p>
 
         <section>
           <h2 className="mb-3 text-2xl font-bold tracking-tight text-[#0f172a]">What we do</h2>

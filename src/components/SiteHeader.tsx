@@ -13,13 +13,20 @@ export function SiteHeader() {
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Latest", href: "/latest" },
-    { name: "Trending", href: "/trending" },
-    { name: "More Stories", href: "/more-stories" },
+  ];
+  const categoryPriority = [
+    "cybersecurity",
+    "cloud-devops",
+    "software-developer-tools",
+    "ai-machine-learning",
+    "tech-business",
+    "mobile-gadgets",
   ];
   const categoryLinks = POST_CATEGORIES.map((category) => ({
     name: category.name,
     href: `/topics/${category.slug}`,
-  }));
+    priority: categoryPriority.indexOf(category.slug),
+  })).sort((a, b) => a.priority - b.priority);
   const isLinkActive = (href: string) =>
     href === "/"
       ? pathname === "/"

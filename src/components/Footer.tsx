@@ -21,7 +21,7 @@ export async function Footer() {
               The DevBlog<span className="text-[#1d4ed8]">.</span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-6 text-[#0f172a]/60">
-              Independent technology news, developer guides, security coverage, and practical explainers.
+              Security, cloud, AI, and developer-tool reporting for developers, with practical steps to put the news to work.
             </p>
           </div>
 
@@ -62,6 +62,7 @@ export async function Footer() {
                   <span>GitHub</span>
                 </a>
               </li>
+              <li><Link href="/feed.xml" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">RSS feed</Link></li>
             </ul>
           </div>
         </div>

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
-import { Suspense } from "react";
 import { client } from "../../sanity/lib/client";
 import { isSanityConfigured } from "../../sanity/env";
 import { hasImageAsset, urlForAtMost } from "../../sanity/lib/image";
@@ -15,7 +14,10 @@ import {
 } from "@/lib/posts";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": "/feed.xml" },
+  },
 };
 
 async function getLatestPollId(): Promise<string | null> {
@@ -32,14 +34,12 @@ async function getLatestPollId(): Promise<string | null> {
 
 export default async function Home() {
   const allPosts = await getPosts();
-  const posts = allPosts.slice(0, 20);
   const pollId = await getLatestPollId();
-  const [leadPost, ...otherPosts] = posts;
-  const trendingPosts = [...allPosts]
-    .filter((post) => (post.views ?? 0) > 0)
-    .sort((a, b) => (b.views ?? 0) - (a.views ?? 0))
-    .slice(0, 6);
-  const latestPosts = otherPosts.slice(0, 4);
+  const [leadPost, ...otherPosts] = allPosts;
+  const latestPosts = otherPosts.slice(0, 8);
+  const featuredSlugs = [leadPost, ...latestPosts]
+    .filter((post): post is Post => Boolean(post))
+    .map((post) => post.slug.current);
   const categoryData = getCategories(allPosts);
 
   const formatDate = (date?: string) =>
@@ -63,27 +63,22 @@ export default async function Home() {
 
   return (
     <main>
-      <div className="border-b border-[#0f172a]/10 bg-[#0f172a] text-white">
-        <nav className="mx-auto flex w-full max-w-6xl items-center gap-6 overflow-x-auto px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] md:px-10" aria-label="News sections">
-          <Link href="/latest" className="whitespace-nowrap text-white/70 transition hover:text-white">Latest</Link>
-          <Link href="/trending" className="whitespace-nowrap text-white/70 transition hover:text-white">Trending</Link>
-          <Link href="/more-stories" className="whitespace-nowrap text-white/70 transition hover:text-white">More stories</Link>
-        </nav>
-      </div>
-
       <section className="mx-auto w-full max-w-6xl px-6 pb-10 pt-8 md:px-10 md:pt-12">
-        <div className="mb-8 flex items-end justify-between border-b-2 border-[#0f172a] pb-4">
+        <div className="mb-8 flex flex-col gap-3 border-b-2 border-[#0f172a] pb-4 md:flex-row md:items-end md:justify-between">
           <div>
             <h1 className="text-4xl font-bold tracking-[-0.06em] md:text-6xl">Today&apos;s news</h1>
           </div>
-          <p className="hidden max-w-xs text-right text-sm leading-6 text-[#0f172a]/60 md:block">
-            Useful ideas and thoughtful reporting for the way we work, build, and live.
-          </p>
+          <div className="max-w-md text-sm leading-6 text-[#0f172a]/60 md:text-right">
+            <p>Security, cloud, AI, and developer-tool news for developers—with practical steps for what to check, patch, or build.</p>
+            <Link href="/feed.xml" className="mt-1 inline-block font-bold text-[#2563eb] hover:underline">
+              Subscribe via RSS
+            </Link>
+          </div>
         </div>
 
         {leadPost ? (
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,.7fr)]">
-            <Link href={`/blog/${leadPost.slug.current}`} className="group">
+          <div>
+            <Link href={`/blog/${leadPost.slug.current}`} className="group block">
               <article>
                 {postImage(leadPost, 0, { width: 1200, height: 650 })}
                 <div className="pt-5">
@@ -95,31 +90,6 @@ export default async function Home() {
                 </div>
               </article>
             </Link>
-
-            <aside id="trending" className="border-t-2 border-[#0f172a] lg:border-l-2 lg:border-t-0 lg:pl-6">
-              <div className="flex items-center justify-between border-b border-[#0f172a]/15 py-3">
-                <h2 className="text-xl font-bold tracking-[-0.04em]">Trending now</h2>
-                <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#2563eb]">Most read</span>
-              </div>
-              <div>
-                {trendingPosts.map((post, index) => (
-                  <Link href={`/blog/${post.slug.current}`} key={post.slug.current} className="group block border-b border-[#0f172a]/15 py-5">
-                    <article className="flex gap-4">
-                      <span className="text-3xl font-bold leading-none text-[#2563eb]/40">{String(index + 1).padStart(2, "0")}</span>
-                      <div>
-                        <h3 className="font-bold leading-5 transition group-hover:text-[#2563eb]">{post.title}</h3>
-                        <p className="mt-2 text-xs text-[#0f172a]/55">{getPostCategory(post).name} <span className="px-1">•</span> {formatDate(post.publishedAt)}</p>
-                      </div>
-                    </article>
-                  </Link>
-                ))}
-                {!trendingPosts.length && (
-                  <p className="py-5 text-sm leading-6 text-[#0f172a]/60">
-                    Most-read rankings will appear once enough readership data is available.
-                  </p>
-                )}
-              </div>
-            </aside>
           </div>
         ) : (
           <p className="py-16 text-center text-[#0f172a]/60">No stories have been published yet.</p>
@@ -142,12 +112,17 @@ export default async function Home() {
                   <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">{getPostCategory(post).name}</p>
                   <h3 className="text-xl font-bold leading-tight tracking-[-0.03em] transition group-hover:text-[#2563eb]">{post.title}</h3>
                   {post.excerpt && <p className="mt-2 text-sm leading-6 text-[#0f172a]/60">{post.excerpt}</p>}
-                  <time className="mt-3 block text-xs text-[#0f172a]/50">{formatDate(post.publishedAt)}</time>
+                  <time dateTime={post.publishedAt} className="mt-3 block text-xs text-[#0f172a]/50">{formatDate(post.publishedAt)}</time>
                 </article>
               </Link>
             ))}
             {!latestPosts.length && <p className="py-8 text-[#0f172a]/60">More stories are on the way.</p>}
           </div>
+          {allPosts.length > 9 && (
+            <Link href="/latest" className="mt-8 inline-flex text-sm font-bold text-[#2563eb] hover:underline">
+              Browse all latest stories <span className="ml-1" aria-hidden="true">→</span>
+            </Link>
+          )}
         </div>
       </section>
 
@@ -160,9 +135,10 @@ export default async function Home() {
         </section>
       )}
 
-      <Suspense fallback={null}>
-        <HomeCategorySections posts={allPosts} categories={categoryData} />
-      </Suspense>
+      <HomeCategorySections
+        posts={allPosts.filter((post) => !featuredSlugs.includes(post.slug.current))}
+        categories={categoryData}
+      />
     </main>
   );
 }

@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     default: "The DevBlog | Tech News & Developer Guides",
     template: "%s | The DevBlog",
   },
-  description: "Independent technology news, developer guides, security coverage, and practical explainers for people building with tech.",
+  description: "Security, cloud, AI, and developer-tool news for developers, with practical steps for what to check, patch, or build.",
 };
 
 export const viewport: Viewport = {
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     "@id": `${siteUrl}/#organization`,
     name: "The DevBlog",
     url: siteUrl,
-    description: "Independent technology news, developer guides, security coverage, and practical explainers for people building with tech.",
+    description: "Security, cloud, AI, and developer-tool news for developers, with practical steps for what to check, patch, or build.",
     sameAs: ["https://github.com/justcode1105"],
     founder: { "@id": `${siteUrl}${DEV_BLOG_AUTHOR.slug}#person` },
   };

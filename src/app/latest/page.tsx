@@ -10,11 +10,10 @@ export const metadata: Metadata = {
 
 export default async function LatestPage() {
   const posts = await getPosts();
-  const latestPosts = posts.slice(0, 5);
   return (
     <StoryListPage
       title="Latest stories"
-      posts={latestPosts}
+      posts={posts}
     />
   );
 }

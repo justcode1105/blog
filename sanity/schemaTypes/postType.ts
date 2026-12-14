@@ -103,6 +103,15 @@ export const postType = defineType({
       validation: (rule) => rule.required().min(1),
     }),
     defineField({
+      name: "originalContribution",
+      title: "Original contribution",
+      type: "text",
+      rows: 4,
+      description:
+        "Add original value for readers: a test you ran, a checklist, a migration step, or a clearly labeled opinion.",
+      validation: (rule) => rule.required().min(40).max(800),
+    }),
+    defineField({
       name: "correctionNote",
       title: "Correction notice",
       type: "text",

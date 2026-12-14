@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { connection } from "next/server";
 import { hasImageAsset, urlForAtMost } from "../../sanity/lib/image";
 import {
   getPostsForCategory,
@@ -12,29 +11,27 @@ type HomeCategorySectionsProps = {
   categories: Category[];
 };
 
-function getRandomCategories(categories: Category[]): Category[] {
-  const shuffled = categories.filter((category) => category.count >= 2);
+const categoryPriority = [
+  "cybersecurity",
+  "cloud-devops",
+  "software-developer-tools",
+  "ai-machine-learning",
+  "tech-business",
+  "mobile-gadgets",
+];
 
-  for (let index = shuffled.length - 1; index > 0; index--) {
-    const swapIndex = Math.floor(Math.random() * (index + 1));
-    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
-  }
-
-  return shuffled.slice(0, 4);
-}
-
-export async function HomeCategorySections({
+export function HomeCategorySections({
   posts,
   categories,
 }: HomeCategorySectionsProps) {
-  await connection();
-
-  const visibleCategories = getRandomCategories(categories);
+  const visibleCategories = categories
+    .filter((category) => getPostsForCategory(posts, category.slug).length > 0)
+    .sort(
+      (a, b) =>
+        categoryPriority.indexOf(a.slug) - categoryPriority.indexOf(b.slug),
+    )
+    .slice(0, 4);
   const categorySections = visibleCategories.map((category) =>
-    getPostsForCategory(posts, category.slug).slice(0, 5),
-  );
-  const recommendedCategories = categories.filter((category) => category.count >= 2).slice(0, 6);
-  const recommendedSections = recommendedCategories.map((category) =>
     getPostsForCategory(posts, category.slug).slice(0, 5),
   );
 
@@ -91,6 +88,9 @@ export async function HomeCategorySections({
                       {categoryPosts[0].excerpt && (
                         <p className="mt-3 max-w-2xl text-sm leading-6 text-[#0f172a]/65">{categoryPosts[0].excerpt}</p>
                       )}
+                      <time dateTime={categoryPosts[0].publishedAt} className="mt-3 block text-xs text-[#0f172a]/50">
+                        {formatDate(categoryPosts[0].publishedAt)}
+                      </time>
                     </article>
                   </Link>
                 )}
@@ -122,6 +122,9 @@ export async function HomeCategorySections({
                         {post.title}
                       </h3>
                       {post.excerpt && <p className="mt-3 line-clamp-3 text-sm leading-6 text-[#0f172a]/65">{post.excerpt}</p>}
+                      <time dateTime={post.publishedAt} className="mt-3 block text-xs text-[#0f172a]/50">
+                        {formatDate(post.publishedAt)}
+                      </time>
                       <span className="mt-4 block text-xs font-bold text-[#2563eb]">Read more <span aria-hidden="true">›</span></span>
                     </article>
                   </Link>
@@ -131,40 +134,6 @@ export async function HomeCategorySections({
           </section>
         );
       })}
-
-      {recommendedSections.some((section) => section.length) && (
-        <section className="border-t-2 border-[#0f172a] pt-7">
-          <h2 className="mb-6 text-3xl font-bold tracking-[-0.05em]">Recommended reads</h2>
-          <div className="grid gap-6 md:grid-cols-3">
-            {recommendedSections.map((section, index) => {
-              const category = recommendedCategories[index].name;
-              if (!category || !section.length) return null;
-              const [lead, ...rest] = section;
-              return (
-                <div key={category} className="border border-[#0f172a]/10 bg-white p-4">
-                  <h3 className="mb-4 text-xl font-bold">{category}</h3>
-                  {lead && (
-                    <Link href={`/blog/${lead.slug.current}`} className="group mb-4 block">
-                      {postImage(lead, index, { width: 560, height: 300 })}
-                      <span className="mt-3 block text-sm font-bold leading-5 transition group-hover:text-[#2563eb]">{lead.title}</span>
-                    </Link>
-                  )}
-                  <ul className="space-y-3">
-                    {rest.map((post) => (
-                      <li key={post.slug.current}>
-                        <Link href={`/blog/${post.slug.current}`} className="group flex items-start gap-2 text-sm font-bold leading-5">
-                          <span className="mt-2 h-0 w-0 border-y-4 border-l-[6px] border-y-transparent border-l-[#2563eb]" />
-                          <span className="transition group-hover:text-[#2563eb]">{post.title}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
     </div>
   );
 }
