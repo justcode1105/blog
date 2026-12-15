@@ -1,3 +1,4 @@
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
@@ -55,58 +56,60 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
-        <PwaRegistration />
-        <Script
+        <ClerkProvider>
+          <PwaRegistration />
+          <Script
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4986824072769594"
           crossOrigin="anonymous"
           strategy="beforeInteractive"
-        />
-        <Script id="google-tag-initialization" strategy="afterInteractive">
+          />
+          <Script id="google-tag-initialization" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
-function gtag(){window.dataLayer.push(arguments);}
-gtag('js', new Date());`}
-        </Script>
-        <Script
+          function gtag(){window.dataLayer.push(arguments);}
+          gtag('js', new Date());`}
+          </Script>
+          <Script
           id="google-tag-manager"
           src="https://www.googletagmanager.com/gtm.js?id=GTM-TCP9XCLB"
           strategy="afterInteractive"
-        />
-        <Script id="google-news-swg-initialization" strategy="afterInteractive">
+          />
+          <Script id="google-news-swg-initialization" strategy="afterInteractive">
           {`(self.SWG_BASIC = self.SWG_BASIC || []).push(basicSubscriptions => {
-  basicSubscriptions.init({
-    type: "NewsArticle",
-    isPartOfType: ["Product"],
-    isPartOfProductId: "CAowydjNDA:openaccess",
-    clientOptions: { theme: "light", lang: "en-GB" },
-  });
-});`}
-        </Script>
-        <Script
+          basicSubscriptions.init({
+          type: "NewsArticle",
+          isPartOfType: ["Product"],
+          isPartOfProductId: "CAowydjNDA:openaccess",
+          clientOptions: { theme: "light", lang: "en-GB" },
+          });
+          });`}
+          </Script>
+          <Script
           id="google-news-swg-basic"
           src="https://news.google.com/swg/js/v1/swg-basic.js"
           type="application/javascript"
           strategy="afterInteractive"
-        />
-        <script
+          />
+          <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
-        />
-        <Suspense
+          />
+          <Suspense
           fallback={
-            <header className="sticky top-0 z-50 w-full border-b border-[#0f172a]/10 bg-[#f8fafc]/90">
-              <div className="mx-auto flex h-16 w-full max-w-6xl items-center px-6 md:px-10">
-                <span className="text-xl font-bold tracking-[-0.04em]">
-                  The DevBlog<span className="text-[#1d4ed8]">.</span>
-                </span>
-              </div>
-            </header>
+          <header className="sticky top-0 z-50 w-full border-b border-[#0f172a]/10 bg-[#f8fafc]/90">
+          <div className="mx-auto flex h-16 w-full max-w-6xl items-center px-6 md:px-10">
+          <span className="text-xl font-bold tracking-[-0.04em]">
+          The DevBlog<span className="text-[#1d4ed8]">.</span>
+          </span>
+          </div>
+          </header>
           }
-        >
+          >
           <SiteHeader />
-        </Suspense>
-        {children}
-        <Footer />
-        <Analytics />
+          </Suspense>
+          {children}
+          <Footer />
+          <Analytics />
+        </ClerkProvider>
       </body>
     </html>
   );

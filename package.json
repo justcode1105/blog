@@ -11,6 +11,7 @@
     "sanity:deploy": "sanity deploy"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.15.1",
     "@portabletext/react": "^8.0.1",
     "@sanity/image-url": "^2.2.0",
     "@sanity/webhook": "^4.0.4",

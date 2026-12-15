@@ -3,6 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import {
+  Show,
+  SignInButton,
+  SignUpButton,
+  UserButton,
+} from "@clerk/nextjs";
 import { POST_CATEGORIES } from "@/lib/categories";
 
 export function SiteHeader() {
@@ -95,6 +101,23 @@ export function SiteHeader() {
               </svg>
             </button>
           </form>
+          <div className="flex items-center gap-2">
+            <Show when="signed-out">
+              <SignInButton mode="modal">
+                <button className="rounded-full px-3 py-2 text-sm font-semibold text-[#0f172a]/65 transition hover:text-[#2563eb]">
+                  Sign in
+                </button>
+              </SignInButton>
+              <SignUpButton mode="modal">
+                <button className="rounded-full bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1d4ed8]">
+                  Sign up
+                </button>
+              </SignUpButton>
+            </Show>
+            <Show when="signed-in">
+              <UserButton />
+            </Show>
+          </div>
         </nav>
 
         <button
@@ -204,6 +227,23 @@ export function SiteHeader() {
                 </svg>
               </button>
             </form>
+            <div className="flex items-center gap-3 border-t border-[#0f172a]/15 pt-4">
+              <Show when="signed-out">
+                <SignInButton mode="modal">
+                  <button className="rounded-full border border-[#0f172a]/15 px-4 py-2 text-sm font-semibold text-[#0f172a]">
+                    Sign in
+                  </button>
+                </SignInButton>
+                <SignUpButton mode="modal">
+                  <button className="rounded-full bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white">
+                    Sign up
+                  </button>
+                </SignUpButton>
+              </Show>
+              <Show when="signed-in">
+                <UserButton />
+              </Show>
+            </div>
           </div>
       </nav>
     </header>
