@@ -45,11 +45,11 @@ export function HomeCategorySections({
       {hasImageAsset(post.coverImage) ? (
         <img
           src={urlForAtMost(post.coverImage, size.width, size.height)}
-          alt=""
+          alt={post.title}
           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
         />
       ) : (
-        <div className={`h-full w-full ${index % 3 === 0 ? "bg-[#bfdbfe]" : index % 3 === 1 ? "bg-[#93c5fd]" : "bg-[#dbeafe]"}`} />
+        <div className={`h-full w-full ${index % 3 === 0 ? "bg-[#bfdbfe]" : index % 3 === 1 ? "bg-[#93c5fd]" : "bg-[#dbeafe]"}`} aria-hidden="true" />
       )}
     </div>
   );
