@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   Show,
   SignInButton,
-  SignUpButton,
   UserButton,
 } from "@clerk/nextjs";
 import { POST_CATEGORIES } from "@/lib/categories";
@@ -108,11 +107,12 @@ export function SiteHeader() {
                   Sign in
                 </button>
               </SignInButton>
-              <SignUpButton mode="modal">
-                <button className="rounded-full bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1d4ed8]">
-                  Sign up
-                </button>
-              </SignUpButton>
+              <Link
+                href="/sign-up"
+                className="rounded-full bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1d4ed8]"
+              >
+                Sign up
+              </Link>
             </Show>
             <Show when="signed-in">
               <UserButton />
@@ -234,11 +234,12 @@ export function SiteHeader() {
                     Sign in
                   </button>
                 </SignInButton>
-                <SignUpButton mode="modal">
-                  <button className="rounded-full bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white">
-                    Sign up
-                  </button>
-                </SignUpButton>
+                <Link
+                  href="/sign-up"
+                  className="rounded-full bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white"
+                >
+                  Sign up
+                </Link>
               </Show>
               <Show when="signed-in">
                 <UserButton />
