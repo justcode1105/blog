@@ -4,7 +4,7 @@ export default clerkMiddleware();
 
 export const config = {
   matcher: [
-    "/((?!api/webhooks(?:/|$)|_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    "/((?:api|trpc)(?!/webhooks(?:/|$)).*)",
+    "/((?!api/webhooks(?:/|$)|api/newsletter/draft(?:/|$)|_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/((?:api(?!/webhooks(?:/|$)|/newsletter/draft(?:/|$))|trpc(?!/webhooks(?:/|$))).*)",
   ],
 };
