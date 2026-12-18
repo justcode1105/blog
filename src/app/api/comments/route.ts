@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "next-sanity";
 import { apiVersion, dataset, isSanityConfigured, projectId } from "../../../../sanity/env";
+import { client } from "../../../../sanity/lib/client";
 
 type CommentBody = {
   postId?: unknown;
@@ -29,15 +30,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ success: true, comments: [] });
   }
 
-  const readClient = createClient({
-    projectId,
-    dataset,
-    apiVersion,
-    useCdn: false,
-  });
-
   try {
-    const comments = await readClient.fetch<Comment[]>(
+    const comments = await client.fetch<Comment[]>(
       `*[_type == "comment" && postId == $postId && approved == true] | order(submittedAt desc)[0...100]{
         _id,name,message,submittedAt
       }`,

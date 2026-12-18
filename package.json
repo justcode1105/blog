@@ -16,6 +16,7 @@
     "@sanity/image-url": "^2.2.0",
     "@sanity/webhook": "^4.0.4",
     "@vercel/analytics": "^2.0.1",
+    "dodopayments": "^2.66.0",
     "next": "16.4.6",
     "next-sanity": "^13.5.1",
     "react": "19.3.0",

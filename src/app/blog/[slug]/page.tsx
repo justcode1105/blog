@@ -16,6 +16,9 @@ import { RelatedPosts, type RelatedPost } from "@/components/RelatedPosts";
 import { NativeShareButton } from "@/components/NativeShareButton";
 import { ViewTracker } from "@/components/ViewTracker";
 import { CommentSection } from "@/components/CommentSection";
+import { auth, clerkClient } from "@clerk/nextjs/server";
+import { hasPremiumAccess } from "@/lib/premium";
+import { decryptPremiumContent } from "@/lib/premium-content-crypto";
 
 export const instant = false;
 
@@ -23,6 +26,7 @@ type Post = {
   _id?: string;
   title: string;
   excerpt?: string;
+  isPremium?: boolean;
   seoTitle?: string;
   seoDescription?: string;
   keywords?: string[];
@@ -36,6 +40,7 @@ type Post = {
   originalContribution?: string;
   correctionNote?: string;
   correctionDate?: string;
+  premiumContentId?: string;
   body?: Array<{
     _type?: string;
     style?: string;
@@ -55,10 +60,45 @@ async function getPost(slug: string): Promise<Post | null> {
 
   if (!isSanityConfigured) return null;
   const post = await client.fetch<Post | null>(
-    `*[_type == "post" && slug.current == $slug][0]{_id,_createdAt,_updatedAt,title,excerpt,seoTitle,seoDescription,keywords,"publishedAt":coalesce(publishedAt,_createdAt),category,coverImage{...,asset->{_id,metadata{dimensions}}},tags,sources[]{title,url},originalContribution,correctionNote,correctionDate,body,author->{name,bio,github}}`,
+    `*[_type == "post" && slug.current == $slug][0]{_id,_createdAt,_updatedAt,title,excerpt,isPremium,premiumContentId,seoTitle,seoDescription,keywords,"publishedAt":coalesce(publishedAt,_createdAt),category,coverImage{...,asset->{_id,metadata{dimensions}}},tags,author->{name,bio,github}}`,
     { slug },
   );
   return post;
+}
+
+async function getPremiumPostContent(
+  premiumContentId: string,
+): Promise<Pick<Post, "sources" | "originalContribution" | "correctionNote" | "correctionDate" | "body">> {
+  if (!process.env.SANITY_API_READ_TOKEN) {
+    throw new Error("SANITY_API_READ_TOKEN is required to read premium content");
+  }
+
+  const document = await client.getDocument<{
+    _type: string;
+    encryptedPayload?: string;
+  }>(premiumContentId);
+  if (
+    document?._type !== "premiumContent" ||
+    typeof document.encryptedPayload !== "string" ||
+    !document.encryptedPayload
+  ) {
+    throw new Error(`Premium content document ${premiumContentId} is missing`);
+  }
+
+  return JSON.parse(
+    decryptPremiumContent(premiumContentId, document.encryptedPayload),
+  ) as Pick<Post, "sources" | "originalContribution" | "correctionNote" | "correctionDate" | "body">;
+}
+
+async function getPostContent(postId: string): Promise<Pick<Post, "sources" | "originalContribution" | "correctionNote" | "correctionDate" | "body">> {
+  "use cache";
+  cacheLife({ revalidate: 120, expire: 300 });
+  cacheTag("sanity", "posts", `post:${postId}`);
+
+  return client.fetch<Pick<Post, "sources" | "originalContribution" | "correctionNote" | "correctionDate" | "body">>(
+    `*[_type == "post" && _id == $postId][0]{sources[]{title,url},originalContribution,correctionNote,correctionDate,body}`,
+    { postId },
+  );
 }
 
 async function getRelatedPosts(post: Post): Promise<RelatedPost[]> {
@@ -192,8 +232,27 @@ export default async function ArticlePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await getPost(slug);
-  if (!post) notFound();
+  const postTeaser = await getPost(slug);
+  if (!postTeaser) notFound();
+
+  let canReadFullArticle = !postTeaser.isPremium;
+  if (postTeaser.isPremium) {
+    const { userId } = await auth();
+    if (userId) {
+      const clerk = await clerkClient();
+      const user = await clerk.users.getUser(userId);
+      canReadFullArticle = hasPremiumAccess(user.publicMetadata);
+    }
+  }
+
+  const post = {
+    ...postTeaser,
+    ...(canReadFullArticle && postTeaser.isPremium && postTeaser.premiumContentId
+      ? await getPremiumPostContent(postTeaser.premiumContentId)
+      : canReadFullArticle && postTeaser._id
+        ? await getPostContent(postTeaser._id)
+        : {}),
+  };
   const relatedPosts = await getRelatedPosts(post);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.thedevblog.tech";
@@ -308,7 +367,7 @@ export default async function ArticlePage({
             {post.excerpt && (
               <p className="mx-auto mt-7 max-w-2xl text-xl leading-8 text-[#0f172a]/65">{post.excerpt}</p>
             )}
-            {post.originalContribution && (
+            {canReadFullArticle && post.originalContribution && (
               <aside className="mx-auto mt-6 max-w-2xl rounded-2xl border border-[#2563eb]/20 bg-[#eff6ff] px-5 py-4 text-left">
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1d4ed8]">The practical takeaway</p>
                 <p className="mt-2 text-sm leading-6 text-[#0f172a]/75">{post.originalContribution}</p>
@@ -332,7 +391,7 @@ export default async function ArticlePage({
                 </p>
               )}
             </div>
-            {post.correctionNote && (
+            {canReadFullArticle && post.correctionNote && (
               <aside className="mx-auto mt-6 max-w-3xl rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-left text-sm leading-6 text-amber-950" aria-label="Correction notice">
                 <p className="font-bold">
                   Correction{post.correctionDate ? ` — ${new Date(post.correctionDate).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}` : ""}:
@@ -357,14 +416,27 @@ export default async function ArticlePage({
               </div>
 
               <div className="prose mx-auto mt-12 max-w-2xl text-lg text-[#0f172a]/80">
-                {post.body ? (
+                {!canReadFullArticle ? (
+                  <aside className="rounded-2xl border border-[#2563eb]/20 bg-[#eff6ff] px-6 py-7 text-center">
+                    <h2 className="text-xl font-bold text-[#0f172a]">Premium article</h2>
+                    <p className="mt-2 text-sm leading-6 text-[#0f172a]/70">
+                      This article is for premium members. Join to read the full story.
+                    </p>
+                    <Link
+                      href="/pricing"
+                      className="mt-5 inline-flex rounded-full bg-[#2563eb] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1d4ed8]"
+                    >
+                      View the $5 monthly plan
+                    </Link>
+                  </aside>
+                ) : post.body ? (
                   <PortableText value={post.body as never} components={portableTextComponents} />
                 ) : (
                   <p>New article coming soon.</p>
                 )}
               </div>
 
-              {post.sources?.length ? (
+              {canReadFullArticle && post.sources?.length ? (
                 <section className="mx-auto mt-10 max-w-2xl border-t border-[#0f172a]/10 pt-6" aria-labelledby="primary-sources-heading">
                   <h2 id="primary-sources-heading" className="text-lg font-bold">Primary sources</h2>
                   <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6">

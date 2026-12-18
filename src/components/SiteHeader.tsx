@@ -18,6 +18,7 @@ export function SiteHeader() {
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Latest", href: "/latest" },
+    { name: "Pricing", href: "/pricing" },
   ];
   const categoryPriority = [
     "cybersecurity",

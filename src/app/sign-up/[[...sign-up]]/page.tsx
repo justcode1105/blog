@@ -4,7 +4,7 @@ import { SignUp } from "@clerk/nextjs";
 import { Suspense, useState } from "react";
 
 export default function SignUpPage() {
-  const [newsletter, setNewsletter] = useState(true);
+  const [newsletter, setNewsletter] = useState(false);
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">

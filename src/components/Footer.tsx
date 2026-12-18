@@ -29,6 +29,8 @@ export async function Footer() {
             <h2 className="text-sm font-bold uppercase tracking-[0.16em]">Explore</h2>
             <ul className="mt-4 space-y-2">
               <li><Link href="/" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Home</Link></li>
+              <li><Link href="/pricing" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Pricing</Link></li>
+              <li><Link href="/faq" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">FAQ</Link></li>
               <li><Link href="/about" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">About</Link></li>
               <li><Link href="/author/methembe-nyoni" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Author</Link></li>
               <li><Link href="/topics" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Topics</Link></li>
@@ -41,6 +43,7 @@ export async function Footer() {
             <ul className="mt-4 space-y-2">
               <li><Link href="/privacy" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Privacy Policy</Link></li>
               <li><Link href="/terms" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Terms of Service</Link></li>
+              <li><Link href="/refund-policy" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Refund Policy</Link></li>
               <li><Link href="/cookie-policy" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Cookie Policy</Link></li>
               <li><Link href="/editorial-policy" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Editorial Policy</Link></li>
               <li><Link href="/corrections-policy" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Corrections Policy</Link></li>

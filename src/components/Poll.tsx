@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { client } from "../../sanity/lib/client";
 
 type PollOption = {
   _key: string;
@@ -30,13 +29,16 @@ export function Poll({ pollId }: { pollId: string }) {
 
   useEffect(() => {
     let active = true;
-    client
-      .fetch<PollDocument | null>(
-        `*[_type == "poll" && _id == $id][0]{_id,question,options}`,
-        { id: pollId },
-      )
-      .then((document) => {
-        if (active) setPoll(document);
+    fetch(`/api/poll?pollId=${encodeURIComponent(pollId)}`)
+      .then(async (response) => {
+        const data = (await response.json()) as {
+          success?: boolean;
+          poll?: PollDocument | null;
+        };
+        if (!response.ok || !data.success) {
+          throw new Error("This poll could not be loaded.");
+        }
+        if (active) setPoll(data.poll ?? null);
       })
       .catch(() => {
         if (active) setError("This poll could not be loaded.");

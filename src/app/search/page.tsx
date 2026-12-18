@@ -20,6 +20,7 @@ type Post = {
   title: string;
   slug: { current: string };
   excerpt?: string;
+  isPremium?: boolean;
   seoTitle?: string;
   seoDescription?: string;
   keywords?: string[];
@@ -42,7 +43,7 @@ async function getPosts(): Promise<Post[]> {
 
   if (!isSanityConfigured) return [];
   return client.fetch<Post[]>(
-    `*[_type == "post"] | order(coalesce(publishedAt, _createdAt) desc){_id,_updatedAt,title,slug,excerpt,seoTitle,seoDescription,keywords,"publishedAt":coalesce(publishedAt,_createdAt),coverImage{...,asset->{_id,metadata{dimensions}}},category,tags,body,author->{name,bio}}`,
+    `*[_type == "post"] | order(coalesce(publishedAt, _createdAt) desc){_id,_updatedAt,title,slug,excerpt,isPremium,seoTitle,seoDescription,keywords,"publishedAt":coalesce(publishedAt,_createdAt),coverImage{...,asset->{_id,metadata{dimensions}}},category,tags,"body":select(isPremium == true => [], body),author->{name,bio}}`,
   );
 }
 

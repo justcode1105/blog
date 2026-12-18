@@ -32,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 1,
     },
-    ...["latest", "trending", "topics", "about", "editorial-policy", "corrections-policy", "contact", "privacy", "terms", "cookie-policy"].map((path) => ({
+    ...["latest", "trending", "topics", "about", "pricing", "faq", "editorial-policy", "corrections-policy", "contact", "privacy", "terms", "refund-policy", "cookie-policy"].map((path) => ({
       url: `${siteUrl}/${path}`,
       changeFrequency: "weekly" as const,
       priority: 0.7,

@@ -1,5 +1,6 @@
 import { verifyWebhook } from "@clerk/nextjs/webhooks";
 import type { NextRequest } from "next/server";
+import { requestNewsletterDoubleOptIn } from "@/lib/brevo-newsletter";
 
 export async function POST(request: NextRequest) {
   let event;
@@ -27,35 +28,14 @@ export async function POST(request: NextRequest) {
     return new Response("Missing primary email address", { status: 500 });
   }
 
-  const apiKey = process.env.BREVO_API_KEY;
-  const listId = Number(process.env.BREVO_LIST_ID);
-  if (!apiKey || !Number.isInteger(listId) || listId <= 0) {
-    console.error("Brevo contact configuration is invalid");
-    return new Response("Brevo configuration is invalid", { status: 500 });
-  }
-
-  let brevoResponse: Response;
   try {
-    brevoResponse = await fetch("https://api.brevo.com/v3/contacts", {
-      method: "POST",
-      headers: {
-        "api-key": apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email,
-        listIds: [listId],
-        updateEnabled: true,
-      }),
-    });
-  } catch {
-    console.error("Brevo contact request failed before receiving a response");
+    await requestNewsletterDoubleOptIn(email);
+  } catch (error) {
+    console.error(
+      "Brevo newsletter double opt-in failed",
+      error instanceof Error ? error.message : "Unknown error",
+    );
     return new Response("Brevo request failed", { status: 500 });
-  }
-
-  if (!brevoResponse.ok) {
-    console.error(`Brevo contacts API returned status ${brevoResponse.status}`);
-    return new Response("Brevo contact creation failed", { status: 500 });
   }
 
   return new Response("OK", { status: 200 });

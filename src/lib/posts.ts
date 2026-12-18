@@ -10,6 +10,7 @@ export type Post = {
   title: string;
   slug: { current: string };
   excerpt?: string;
+  isPremium?: boolean;
   publishedAt?: string;
   coverImage?: SanityImageSource;
   category?: string;
@@ -33,7 +34,7 @@ export async function getPosts(): Promise<Post[]> {
     `*[_type == "post" &&
       (publishedAt == null || publishedAt <= $now)]
       | order(coalesce(publishedAt, _createdAt) desc){
-        _id,_createdAt,_updatedAt,title,slug,excerpt,
+        _id,_createdAt,_updatedAt,title,slug,excerpt,isPremium,
         "publishedAt": coalesce(publishedAt, _createdAt),
         coverImage{...,asset->{_id,metadata{dimensions}}},category,tags,views,
         "author": author->{_id,name}

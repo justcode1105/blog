@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "next-sanity";
 import { apiVersion, dataset, isSanityConfigured, projectId } from "../../../../sanity/env";
+import { client } from "../../../../sanity/lib/client";
 
 type PollBody = {
   pollId?: unknown;
@@ -15,8 +16,37 @@ type PollOption = {
 
 type PollDocument = {
   _id: string;
+  question?: string;
   options?: PollOption[];
 };
+
+export async function GET(request: Request) {
+  const pollId = new URL(request.url).searchParams.get("pollId");
+  if (!pollId || pollId.length > 200) {
+    return NextResponse.json(
+      { success: false, error: "A valid poll ID is required" },
+      { status: 400 },
+    );
+  }
+
+  if (!isSanityConfigured) {
+    return NextResponse.json({ success: true, poll: null });
+  }
+
+  try {
+    const poll = await client.fetch<PollDocument | null>(
+      `*[_type == "poll" && _id == $id][0]{_id,question,options}`,
+      { id: pollId },
+    );
+    return NextResponse.json({ success: true, poll });
+  } catch (error) {
+    console.error("Unable to load poll", error);
+    return NextResponse.json(
+      { success: false, error: "Poll could not be loaded" },
+      { status: 500 },
+    );
+  }
+}
 
 export async function POST(request: Request) {
   let body: PollBody;
