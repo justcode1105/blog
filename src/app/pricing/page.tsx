@@ -1,7 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { createPublicPageMetadata } from "@/lib/public-page-metadata";
-import { formatUsdAmount, PRICING } from "@/lib/pricing";
-import { SubscribeButton } from "@/components/SubscribeButton";
+import { PRICING } from "@/lib/pricing";
+import { isDodoCheckoutEnabled, isDodoProductConfigured } from "@/lib/dodo";
+import { SubscriptionManagementButton } from "@/components/SubscriptionManagementButton";
+import { CheckoutStatusNotice } from "@/components/CheckoutStatusNotice";
+import { PaidPlanCards } from "@/components/PaidPlanCards";
 
 export const metadata = createPublicPageMetadata(
   "Pricing",
@@ -9,125 +13,69 @@ export const metadata = createPublicPageMetadata(
   "/pricing",
 );
 
-const paidPlans = [
-  {
-    name: PRICING.supporter.name,
-    ...PRICING.supporter.monthly,
-    features: PRICING.supporter.features,
-  },
-  {
-    name: PRICING.supporter.name,
-    ...PRICING.supporter.yearly,
-    features: PRICING.supporter.features,
-  },
-  {
-    name: PRICING.premium.name,
-    ...PRICING.premium.monthly,
-    features: PRICING.premium.features,
-  },
-  {
-    name: PRICING.premium.name,
-    ...PRICING.premium.yearly,
-    features: PRICING.premium.features,
-  },
-];
-
 export default function PricingPage() {
+  const checkoutEnabled = isDodoCheckoutEnabled();
+  const checkoutConfigured = {
+    supporter: {
+      month:
+        checkoutEnabled && isDodoProductConfigured("supporter", "month"),
+      year: checkoutEnabled && isDodoProductConfigured("supporter", "year"),
+    },
+    premium: {
+      month: checkoutEnabled && isDodoProductConfigured("premium", "month"),
+      year: checkoutEnabled && isDodoProductConfigured("premium", "year"),
+    },
+  };
+
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-6 pb-20 pt-14 md:px-10 md:pt-20">
       <header className="mx-auto max-w-3xl text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#2563eb]">
-          Membership
-        </p>
-        <h1 className="mt-3 text-4xl font-bold tracking-[-0.055em] md:text-6xl">
+        <h1 className="text-4xl font-bold tracking-[-0.055em] md:text-6xl">
           Clear plans. No surprises.
         </h1>
         <p className="mt-5 text-lg leading-7 text-[#0f172a]/65">
           Read for free, support The DevBlog, or get Premium access to member
-          articles.
+          articles. Both paid plans include premium articles and ad-free reading.
         </p>
       </header>
 
-      <section
-        aria-label="Membership plans"
-        className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        <article className="flex flex-col rounded-3xl border border-[#0f172a]/10 bg-white p-7 shadow-sm">
-          <h2 className="text-2xl font-bold tracking-tight">{PRICING.free.name}</h2>
-          <p className="mt-4 text-4xl font-bold tracking-[-0.05em]">
-            {formatUsdAmount(PRICING.free.amountUsd)}
-            <span className="ml-2 text-sm font-semibold tracking-normal text-[#0f172a]/60">
-              {PRICING.currency} / {PRICING.free.interval}
-            </span>
-          </p>
-          <ul className="mt-6 flex-1 space-y-3 text-sm leading-6 text-[#0f172a]/75">
-            {PRICING.free.features.map((feature) => (
-              <li key={feature} className="flex gap-2">
-                <span aria-hidden="true" className="font-bold text-[#2563eb]">✓</span>
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/sign-up"
-            className="mt-8 flex min-h-12 items-center justify-center rounded-full border border-[#0f172a]/20 px-5 py-3 text-center text-sm font-bold text-[#0f172a] transition hover:border-[#2563eb] hover:text-[#2563eb]"
-          >
-            Create a free account
-          </Link>
-        </article>
+      <Suspense fallback={null}>
+        <CheckoutStatusNotice />
+      </Suspense>
 
-        {paidPlans.map((plan) => (
-          <article
-            key={`${plan.name}-${plan.interval}`}
-            className="flex flex-col rounded-3xl border border-[#2563eb]/30 bg-white p-7 shadow-sm"
-          >
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">
-              {plan.name} · {plan.interval === "month" ? "Monthly" : "Yearly"}
-            </p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight">
-              {plan.name}
-            </h2>
-            <p className="mt-4 text-4xl font-bold tracking-[-0.05em]">
-              {formatUsdAmount(plan.amountUsd)}
-              <span className="ml-2 text-sm font-semibold tracking-normal text-[#0f172a]/60">
-                {PRICING.currency} / {plan.interval}
-              </span>
-            </p>
-            <p className="mt-2 text-sm text-[#0f172a]/60">
-              {plan.interval === "year"
-                ? `Save ${PRICING.yearlyDiscountPercent}% compared with monthly billing.`
-                : "Billed monthly."}
-              {" "}TODO: confirm this amount against the live Dodo Payments product.
-            </p>
-            <ul className="mt-6 flex-1 space-y-3 text-sm leading-6 text-[#0f172a]/75">
-              {plan.features.map((feature) => (
-                <li key={feature} className="flex gap-2">
-                  <span aria-hidden="true" className="font-bold text-[#2563eb]">✓</span>
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
-            <SubscribeButton planName={plan.name} />
-          </article>
-        ))}
-      </section>
+      <div className="text-center">
+        <SubscriptionManagementButton />
+      </div>
+
+      <PaidPlanCards checkoutConfigured={checkoutConfigured} />
+
+      <p className="mt-2 text-center text-sm text-[#0f172a]/70">
+        Looking for a free account?{" "}
+        <Link
+          href="/sign-up"
+          className="font-semibold underline underline-offset-2"
+        >
+          Create one here
+        </Link>
+        .
+      </p>
 
       <p className="mt-6 text-center text-sm leading-6 text-[#0f172a]/65">
-        Pricing source: {PRICING.source} Checkout remains unavailable until
-        matching live products are confirmed.
+        Pricing source: {PRICING.source} Membership access is granted only
+        after Dodo confirms payment.
       </p>
 
       <section className="mt-14 rounded-3xl bg-[#eff6ff] p-7 md:p-9">
         <h2 className="text-2xl font-bold tracking-tight">What you’re buying</h2>
         <p className="mt-3 max-w-3xl leading-7 text-[#0f172a]/75">
-          Digital access to premium articles and newsletter content on The
-          DevBlog, delivered instantly online. No physical goods.
+          Digital access to premium articles on The DevBlog, delivered
+          instantly online after payment confirmation. No physical goods.
         </p>
         <p className="mt-3 text-sm leading-6 text-[#0f172a]/65">
-          Payments will be processed securely by Dodo Payments when live
-          checkout is enabled. The exact Premium and Supporter benefits are
-          listed above; items marked TODO need confirmation before subscriptions
-          are offered.
+          Payments are processed securely by Dodo Payments. Active Supporter
+          and Premium members receive premium article access and ad-free
+          reading; the Dodo customer portal lets members manage or cancel their
+          subscription.
         </p>
       </section>
 

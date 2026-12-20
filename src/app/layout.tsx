@@ -8,6 +8,7 @@ import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { PwaRegistration } from "@/components/PwaRegistration";
 import { SiteHeader } from "@/components/SiteHeader";
+import { MonetizationScripts } from "@/components/MonetizationScripts";
 import { DEV_BLOG_AUTHOR } from "@/lib/editorial";
 
 const geistSans = Geist({
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#f8fafc",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -59,21 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <ClerkProvider>
           <PwaRegistration />
-          <Script
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4986824072769594"
-          crossOrigin="anonymous"
-          strategy="beforeInteractive"
-          />
-          <Script id="google-tag-initialization" strategy="afterInteractive">
-          {`window.dataLayer = window.dataLayer || [];
-          function gtag(){window.dataLayer.push(arguments);}
-          gtag('js', new Date());`}
-          </Script>
-          <Script
-          id="google-tag-manager"
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-TCP9XCLB"
-          strategy="afterInteractive"
-          />
+          <MonetizationScripts />
           <Script id="google-news-swg-initialization" strategy="afterInteractive">
           {`(self.SWG_BASIC = self.SWG_BASIC || []).push(basicSubscriptions => {
           basicSubscriptions.init({
@@ -96,7 +83,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           />
           <Suspense
           fallback={
-          <header className="sticky top-0 z-50 w-full border-b border-[#0f172a]/10 bg-[#f8fafc]/90">
+          <header className="sticky top-0 z-50 w-full border-b border-[#0f172a]/10 bg-white/75 backdrop-blur">
           <div className="mx-auto flex h-16 w-full max-w-6xl items-center px-6 md:px-10">
           <span className="text-xl font-bold tracking-[-0.04em]">
           The DevBlog<span className="text-[#1d4ed8]">.</span>

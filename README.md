@@ -30,13 +30,37 @@ If a dataset remains public, a visitor can query premium post documents directly
 
 ## Paid membership (Dodo Payments)
 
-Public plan prices are maintained in `src/lib/pricing.ts`: Supporter is $5 USD per month or $51 per year, and Premium is $10 USD per month or $102 per year (15% off the monthly rate paid for twelve months). Confirm that matching products and prices exist in the live Dodo Payments catalog before enabling live checkout.
+Plan prices are maintained in `src/lib/pricing.ts`: Supporter is $5 USD per month or $51 per year, and Premium is $10 USD per month or $102 per year. Both paid plans include premium articles and ad-free reading. Checkout verifies the configured Dodo product is recurring, billed monthly/yearly as selected, and matches the advertised USD amount before creating a session.
 
-The current checkout integration is test-mode only and accepts one product ID through `DODO_PREMIUM_PRODUCT_ID`; it does not yet select between plans or billing intervals. The pricing buttons currently lead to Clerk sign-up rather than checkout.
+Create these four recurring products in the Dodo live catalog, with USD pricing and a billing frequency of one month or one year as shown:
 
-To test the existing integration, set `DODO_PAYMENTS_API_KEY` to a test-mode API key and `DODO_PREMIUM_PRODUCT_ID` to a test product ID. Create a Dodo webhook endpoint at `https://your-domain.com/api/webhooks/dodo` with the test-mode signing secret in `DODO_PAYMENTS_WEBHOOK_KEY`. Subscribe to the subscription lifecycle events: `active`, `renewed`, `past_due`, `on_hold`, `cancelled`, `expired`, `failed`, `updated`, `paused`, `unpaused`, and `plan_changed`. Set `BREVO_PREMIUM_LIST_ID` to the Brevo list used for premium members; the existing `BREVO_API_KEY` is used for list updates.
+| Product | Price | Environment variable |
+| --- | ---: | --- |
+| Supporter monthly | $5 USD / month | `DODO_SUPPORTER_MONTHLY_PRODUCT_ID` |
+| Supporter yearly | $51 USD / year | `DODO_SUPPORTER_YEARLY_PRODUCT_ID` |
+| Premium monthly | $10 USD / month | `DODO_PREMIUM_MONTHLY_PRODUCT_ID` |
+| Premium yearly | $102 USD / year | `DODO_PREMIUM_YEARLY_PRODUCT_ID` |
 
-Checkout sessions include the signed-in Clerk user ID in Dodo metadata. The webhook is the source of truth for membership; the return URL does not grant access.
+Configure these server-only variables separately for test and live deployments:
+
+| Variable | Purpose |
+| --- | --- |
+| `DODO_PAYMENTS_API_KEY` | API key for the selected Dodo environment |
+| `DODO_PAYMENTS_ENVIRONMENT` | `test_mode` for development/previews or `live_mode` for production |
+| `DODO_PAYMENTS_WEBHOOK_KEY` | Webhook signing key from that same Dodo environment |
+| `DODO_SUPPORTER_MONTHLY_PRODUCT_ID` | Supporter monthly product ID from the mapping above |
+| `DODO_SUPPORTER_YEARLY_PRODUCT_ID` | Supporter yearly product ID from the mapping above |
+| `DODO_PREMIUM_MONTHLY_PRODUCT_ID` | Premium monthly product ID from the mapping above |
+| `DODO_PREMIUM_YEARLY_PRODUCT_ID` | Premium yearly product ID from the mapping above |
+| `DODO_CHECKOUT_ENABLED` | Must be `true` to enable purchases; leave `false` until production setup and the refund/cancellation policy are finalized |
+| `BREVO_API_KEY` | API key for paid-member list synchronization |
+| `BREVO_PREMIUM_LIST_ID` | Brevo list ID shared by paid members |
+
+Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin. Product IDs must match their plan/cadence and the prices in `src/lib/pricing.ts`. Do not reuse test IDs, API keys, or webhook keys in production. Never expose the Dodo API key or webhook key through a `NEXT_PUBLIC_` variable.
+
+Create a Dodo webhook endpoint at `https://your-domain.com/api/webhooks/dodo` in each Dodo environment and configure its matching signing key. Subscribe to the subscription lifecycle events: `active`, `renewed`, `past_due`, `on_hold`, `cancelled`, `expired`, `failed`, `updated`, `paused`, `unpaused`, and `plan_changed`. The webhook verifies the signature, retrieves current subscription state, and updates Clerk membership and the Brevo paid-member list. The checkout return URL never grants access.
+
+Signed-in members can manage or cancel their subscription through the Dodo customer portal. Cancellation/refund terms in the public policy pages still contain TODOs; finalize and review those terms before setting `DODO_CHECKOUT_ENABLED=true`.
 
 ## Enable instant post updates
 

@@ -13,7 +13,7 @@ export async function Footer() {
   const currentYear = await getCurrentYear();
 
   return (
-    <footer className="mt-auto border-t border-[#0f172a]/10 bg-[#eff6ff]">
+    <footer className="mt-auto border-t border-[#0f172a]/10 bg-white/75 backdrop-blur">
       <div className="mx-auto w-full max-w-6xl px-6 py-12 md:px-10">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           <div>

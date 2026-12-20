@@ -26,10 +26,8 @@ const questions = [
     question: "What is the difference between Supporter and Premium?",
     answer: (
       <>
-        Supporter helps support The DevBlog. TODO: confirm any additional
-        Supporter benefits. Premium includes access to premium articles.
-        Ad-free reading and newsletter extras are not confirmed yet and remain
-        marked TODO on the pricing page.
+        Both Supporter and Premium include access to premium articles and
+        ad-free reading. Supporter additionally helps support The DevBlog.
       </>
     ),
   },
@@ -43,7 +41,7 @@ const questions = [
         {formatUsdAmount(PRICING.premium.monthly.amountUsd)} USD per month or{" "}
         {formatUsdAmount(PRICING.premium.yearly.amountUsd)} USD per year. Yearly
         billing is {PRICING.yearlyDiscountPercent}% less than paying monthly for
-        twelve months. Final prices must match the live Dodo Payments products.
+        twelve months. Prices match the configured Dodo Payments products.
       </>
     ),
   },
@@ -51,13 +49,13 @@ const questions = [
     question: "How do I subscribe?",
     answer: (
       <>
-        Use a plan button on the{" "}
+        Once checkout is enabled, choose a plan on the{" "}
         <Link className="text-[#1d4ed8] underline" href="/pricing">
           pricing page
         </Link>{" "}
-        to create or access a Clerk account. Subscription checkout is not yet
-        available while live Dodo Payments products and prices are being
-        confirmed.
+        to sign in or create a Clerk account and complete checkout with Dodo
+        Payments. Checkout remains disabled until live configuration and the
+        refund/cancellation terms are finalized.
       </>
     ),
   },
@@ -65,8 +63,8 @@ const questions = [
     question: "How are payments handled?",
     answer: (
       <>
-        Payments are intended to be processed securely by Dodo Payments when
-        live checkout is enabled. No physical goods are sold.
+        Payments are processed securely by Dodo Payments. No physical goods
+        are sold.
       </>
     ),
   },
@@ -74,7 +72,8 @@ const questions = [
     question: "Can I cancel, and are refunds available?",
     answer: (
       <>
-        Cancellation and refund terms are still being finalized. Review the{" "}
+        Manage or cancel your subscription through the Dodo customer portal.
+        Refund terms are still being finalized; review the{" "}
         <Link className="text-[#1d4ed8] underline" href="/refund-policy">
           Refund and Cancellation Policy
         </Link>
@@ -103,10 +102,7 @@ export default function FAQPage() {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-6 pb-20 pt-14 md:px-10 md:pt-20">
       <header className="max-w-3xl">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#2563eb]">
-          The DevBlog
-        </p>
-        <h1 className="mt-3 text-4xl font-bold tracking-[-0.055em] md:text-6xl">
+        <h1 className="text-4xl font-bold tracking-[-0.055em] md:text-6xl">
           Frequently asked questions
         </h1>
         <p className="mt-5 text-lg leading-7 text-[#0f172a]/65">

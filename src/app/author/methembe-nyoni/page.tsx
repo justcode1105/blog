@@ -57,7 +57,6 @@ export default async function AuthorPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
       />
-      <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#2563eb]">Founder and editor, The DevBlog</p>
       <h1 className="text-5xl font-bold leading-[0.98] tracking-[-0.06em] md:text-7xl">{DEV_BLOG_AUTHOR.name}</h1>
       <div className="mt-8 space-y-6 text-lg leading-8 text-[#0f172a]/75">
         <p>{DEV_BLOG_AUTHOR.bio}</p>

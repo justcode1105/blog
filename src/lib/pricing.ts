@@ -1,5 +1,8 @@
 const YEARLY_DISCOUNT_PERCENT = 15;
 
+export type PaidPlan = "supporter" | "premium";
+export type BillingInterval = "month" | "year";
+
 function yearlyPrice(monthlyAmountUsd: number) {
   return Number(
     (monthlyAmountUsd * 12 * (1 - YEARLY_DISCOUNT_PERCENT / 100)).toFixed(2),
@@ -9,7 +12,7 @@ function yearlyPrice(monthlyAmountUsd: number) {
 export const PRICING = {
   currency: "USD",
   yearlyDiscountPercent: YEARLY_DISCOUNT_PERCENT,
-  source: "Dodo Payments product catalog; confirm live product prices before launch.",
+  source: "Dodo Payments product catalog.",
   free: {
     name: "Free",
     amountUsd: 0,
@@ -29,10 +32,7 @@ export const PRICING = {
       amountUsd: yearlyPrice(5),
       interval: "year",
     },
-    features: [
-      "Support The DevBlog",
-      "TODO: Confirm any additional Supporter benefits",
-    ],
+    features: ["Support The DevBlog", "Premium articles", "Ad-free reading"],
   },
   premium: {
     name: "Premium",
@@ -44,11 +44,7 @@ export const PRICING = {
       amountUsd: yearlyPrice(10),
       interval: "year",
     },
-    features: [
-      "Premium articles",
-      "Ad-free reading (TODO: confirm availability)",
-      "Newsletter extras (TODO: confirm availability)",
-    ],
+    features: ["Premium articles", "Ad-free reading"],
   },
 } as const;
 

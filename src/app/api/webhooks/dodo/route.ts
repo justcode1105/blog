@@ -1,5 +1,6 @@
 import { clerkClient } from "@clerk/nextjs/server";
-import DodoPayments from "dodopayments";
+import { getDodoClient, getDodoPlanForProductId } from "@/lib/dodo";
+import { hasPremiumAccess } from "@/lib/premium";
 import type { UnwrapWebhookEvent } from "dodopayments/resources/webhooks/webhooks";
 import { NextResponse } from "next/server";
 
@@ -60,11 +61,24 @@ async function syncPremiumList(email: string, hasAccess: boolean) {
 
 export async function POST(request: Request) {
   const webhookKey = process.env.DODO_PAYMENTS_WEBHOOK_KEY;
-  const apiKey = process.env.DODO_PAYMENTS_API_KEY;
-  if (!webhookKey || !apiKey) {
+  if (!webhookKey || !process.env.DODO_PAYMENTS_API_KEY) {
     console.error("Dodo webhook configuration is incomplete");
     return NextResponse.json(
       { error: "Dodo webhook configuration is incomplete." },
+      { status: 500 },
+    );
+  }
+
+  let dodo: ReturnType<typeof getDodoClient>;
+  try {
+    dodo = getDodoClient();
+  } catch (error) {
+    console.error(
+      "Dodo environment configuration is invalid",
+      error instanceof Error ? error.message : "Unknown error",
+    );
+    return NextResponse.json(
+      { error: "Dodo webhook configuration is invalid." },
       { status: 500 },
     );
   }
@@ -80,11 +94,6 @@ export async function POST(request: Request) {
   }
 
   const rawBody = await request.text();
-  const dodo = new DodoPayments({
-    bearerToken: apiKey,
-    environment: "test_mode",
-  });
-
   let event: UnwrapWebhookEvent;
   try {
     event = dodo.webhooks.unwrap(rawBody, {
@@ -104,15 +113,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true });
   }
 
-  const productId = process.env.DODO_PREMIUM_PRODUCT_ID;
-  if (!productId) {
-    console.error("DODO_PREMIUM_PRODUCT_ID is not configured");
-    return NextResponse.json(
-      { error: "The monthly Dodo product is not configured." },
-      { status: 500 },
-    );
-  }
-
   let subscription;
   try {
     subscription = await dodo.subscriptions.retrieve(event.data.subscription_id);
@@ -127,7 +127,21 @@ export async function POST(request: Request) {
     );
   }
 
-  if (subscription.product_id !== productId) {
+  let membershipPlan;
+  try {
+    membershipPlan = getDodoPlanForProductId(subscription.product_id);
+  } catch (error) {
+    console.error(
+      "Dodo product mapping is ambiguous",
+      error instanceof Error ? error.message : "Unknown error",
+    );
+    return NextResponse.json(
+      { error: "Dodo product configuration is invalid." },
+      { status: 500 },
+    );
+  }
+
+  if (!membershipPlan) {
     return NextResponse.json({ received: true, ignored: true });
   }
 
@@ -154,8 +168,9 @@ export async function POST(request: Request) {
       ? event.data.past_due_ends_at || subscription.next_billing_date
       : subscription.next_billing_date;
   const accessUntilTime = Date.parse(accessUntil);
-  const hasAccess =
-    ["active", "past_due", "cancelled"].includes(status) &&
+  const isPaidStatus =
+    (["active", "past_due"].includes(status) ||
+      (status === "cancelled" && subscription.cancel_at_next_billing_date)) &&
     Number.isFinite(accessUntilTime) &&
     accessUntilTime > Date.now();
 
@@ -198,12 +213,20 @@ export async function POST(request: Request) {
       );
     }
 
-    await syncPremiumList(email, hasAccess);
+    const hasAccess = isPaidStatus && hasPremiumAccess(
+      { tier: membershipPlan.plan, premiumUntil: accessUntil },
+    );
+
     await clerk.users.updateUserMetadata(clerkUserId, {
       publicMetadata: {
-        tier: hasAccess ? "premium" : "free",
+        tier: hasAccess ? membershipPlan.plan : "free",
         premiumUntil: hasAccess ? accessUntil : null,
       },
+    });
+
+    await syncPremiumList(email, hasAccess);
+
+    await clerk.users.updateUserMetadata(clerkUserId, {
       privateMetadata: {
         dodoSubscriptionId: event.data.subscription_id,
         dodoSubscriptionCreatedAt: subscription.created_at,

@@ -60,7 +60,7 @@ export function SiteHeader() {
   }, [isMobileMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#0f172a]/10 bg-[#f8fafc]/90 backdrop-blur">
+    <header className="sticky top-0 z-50 w-full border-b border-[#0f172a]/10 bg-white/75 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6 md:px-10">
         <Link
           href="/"
@@ -168,7 +168,7 @@ export function SiteHeader() {
         id="mobile-navigation"
         aria-hidden={!isMobileMenuOpen}
         inert={!isMobileMenuOpen}
-        className={`absolute inset-x-0 top-full z-50 overflow-y-auto border-t border-[#0f172a]/10 bg-[#f8fafc] px-6 py-4 transition-[max-height,opacity,transform] duration-300 ease-out md:hidden ${
+        className={`absolute inset-x-0 top-full z-50 overflow-y-auto border-t border-[#0f172a]/10 bg-white/90 px-6 py-4 backdrop-blur transition-[max-height,opacity,transform] duration-300 ease-out md:hidden ${
           isMobileMenuOpen
             ? "max-h-[calc(100dvh-4rem)] translate-y-0 opacity-100 shadow-lg"
             : "pointer-events-none max-h-0 -translate-y-2 opacity-0 shadow-none"

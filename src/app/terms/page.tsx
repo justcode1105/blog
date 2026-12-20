@@ -25,10 +25,8 @@ export default function TermsPage() {
         <p>
           Clerk provides account registration and sign-in. The Supporter and
           Premium plans, billing periods, and listed prices appear on our{" "}
-          <Link href="/pricing">Pricing page</Link>. Premium provides access to
-          premium articles; any features marked TODO are not confirmed. Dodo
-          Payments is intended to process subscription payments when live
-          checkout is enabled.
+          <Link href="/pricing">Pricing page</Link>.           Both paid plans include premium articles and ad-free reading. Dodo
+          Payments will process subscription payments when checkout is enabled.
         </p>
         <p>
           TODO: Confirm live product configuration, account responsibilities,
@@ -46,7 +44,7 @@ export default function TermsPage() {
         <h2>External links</h2>
         <p>The site may link to third-party websites. We are not responsible for their content or practices.</p>
         <h2>Advertising</h2>
-        <p>The site may display advertisements from Google AdSense or other advertising partners. Advertisements may be selected based on contextual information or browsing activity as described in our <Link href="/privacy">Privacy Policy</Link>.</p>
+        <p>The site may display advertisements from Google AdSense or other advertising partners to free readers. AdSense and Google Tag Manager scripts are not loaded for signed-in Supporter or Premium members with an active paid period. Advertising may be selected based on contextual information or browsing activity as described in our <Link href="/privacy">Privacy Policy</Link>.</p>
         <h2>Terms to confirm</h2>
         <p>
           TODO: Have these terms reviewed and confirm the operator&apos;s legal

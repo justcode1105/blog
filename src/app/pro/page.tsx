@@ -38,8 +38,7 @@ export default function ProPage() {
     <main className="mx-auto w-full max-w-6xl flex-1 px-6 pb-20 md:px-10">
       <section className="grid gap-10 py-16 md:grid-cols-[1fr_420px] md:items-center md:py-24">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#2563eb]">DevBlog Pro</p>
-          <h1 className="mt-4 max-w-3xl text-5xl font-bold leading-[0.98] tracking-[-0.06em] md:text-7xl">
+          <h1 className="max-w-3xl text-5xl font-bold leading-[0.98] tracking-[-0.06em] md:text-7xl">
             Learn by building. Choose with confidence.
           </h1>
           <p className="mt-7 max-w-2xl text-xl leading-8 text-[#0f172a]/65">

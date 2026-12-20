@@ -53,6 +53,7 @@ export default function PrivacyPage() {
         <h2>Google AdSense</h2>
         <p>
           We may use Google AdSense to display advertisements. Google and its partners may use cookies or similar technologies to serve and measure ads, including ads based on a user&apos;s prior visits to this website or other websites. Google may use information collected from this site for advertising and personalization as described in its policies.
+          AdSense and Google Tag Manager scripts are not loaded for signed-in Supporter or Premium members with an active paid period.
           Learn more in{" "}
           <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google&apos;s advertising policies</a>
           {" "}and manage personalized advertising through{" "}
@@ -65,7 +66,7 @@ export default function PrivacyPage() {
         <h2>Payments</h2>
         <p>
           Dodo Payments processes payment and checkout information when a
-          Premium purchase is available. The checkout integration sends the
+          paid membership purchase is available. The checkout integration sends the
           account&apos;s primary email address and name, when available, to Dodo,
           along with an account reference used to associate the subscription
           with access on this site. Payment details are handled through Dodo&apos;s
