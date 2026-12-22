@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { hasImageAsset, urlForAtMost } from "../../../sanity/lib/image";
 import { getCategories, getPosts, getPostsForCategory } from "@/lib/posts";
+import { ImageCredits } from "@/components/ImageCredits";
 
 export const metadata: Metadata = {
   title: "Categories",
@@ -66,9 +67,9 @@ export default async function TopicsPage() {
                   </div>
 
                   <div className="grid gap-7 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,.85fr)]">
-                    <Link href={`/blog/${lead.slug.current}`} className="group">
-                      <article>
-                        <div className="aspect-[16/9] overflow-hidden bg-[#dbeafe]">
+                    <article>
+                        <figure>
+                          <Link href={`/blog/${lead.slug.current}`} className="group block aspect-[16/9] overflow-hidden bg-[#dbeafe]">
                           {hasImageAsset(lead.coverImage) ? (
                             <img
                               src={urlForAtMost(lead.coverImage, 1200, 675)}
@@ -78,7 +79,16 @@ export default async function TopicsPage() {
                           ) : (
                             <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
                           )}
-                        </div>
+                          </Link>
+                          {hasImageAsset(lead.coverImage) && (
+                            <ImageCredits
+                              credit={lead.coverImage.credit}
+                              licence={lead.coverImage.licence}
+                              sourceUrl={lead.coverImage.sourceUrl}
+                            />
+                          )}
+                        </figure>
+                        <Link href={`/blog/${lead.slug.current}`} className="group">
                         <h3 className="max-w-3xl text-2xl font-bold leading-tight tracking-[-0.04em] transition group-hover:text-[#2563eb] md:text-3xl">
                           {lead.title}
                         </h3>
@@ -87,8 +97,8 @@ export default async function TopicsPage() {
                             {lead.excerpt}
                           </p>
                         )}
-                      </article>
-                    </Link>
+                        </Link>
+                    </article>
 
                     {otherPosts.length > 0 && (
                       <div className="border-t-2 border-[#0f172a] lg:border-l-2 lg:border-t-0 lg:pl-6">

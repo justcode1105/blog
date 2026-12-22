@@ -1,5 +1,6 @@
 import { defineField, defineType } from "sanity";
 import { POST_CATEGORIES } from "../../src/lib/categories";
+import { imageMetadataFields } from "./imageMetadata";
 import { PremiumContentIdInput } from "../components/PremiumContentInputs";
 
 export const postType = defineType({
@@ -64,6 +65,7 @@ export const postType = defineType({
       title: "Cover image",
       type: "image",
       options: { hotspot: true },
+      fields: imageMetadataFields(),
     }),
     defineField({
       name: "category",
@@ -218,13 +220,7 @@ export const postType = defineType({
           title: "Image",
           options: { hotspot: true },
           fields: [
-            defineField({
-              name: "alt",
-              title: "Alternative text",
-              type: "string",
-              validation: (rule) =>
-                rule.required().warning("Describe the image for accessibility."),
-            }),
+            ...imageMetadataFields(),
             defineField({
               name: "caption",
               title: "Caption",

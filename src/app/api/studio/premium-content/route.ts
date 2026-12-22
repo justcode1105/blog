@@ -7,6 +7,9 @@ import {
   decryptPremiumContent,
   encryptPremiumContent,
 } from "@/lib/premium-content-crypto";
+import { IMAGE_LICENCES } from "@/lib/image-rights";
+
+const imageLicenceValues: ReadonlySet<string> = new Set(IMAGE_LICENCES);
 
 type PremiumDocument = {
   _type: string;
@@ -15,6 +18,69 @@ type PremiumDocument = {
 
 function isPremiumDocumentId(value: string) {
   return /^(drafts\.)?premium\.[A-Za-z0-9._-]{1,120}$/.test(value);
+}
+
+function getBodyImages(content: unknown): Record<string, unknown>[] {
+  if (!content || typeof content !== "object" || Array.isArray(content)) return [];
+  const body = (content as Record<string, unknown>).body;
+  if (!Array.isArray(body)) return [];
+  return body.filter(
+    (item): item is Record<string, unknown> =>
+      Boolean(item) &&
+      typeof item === "object" &&
+      !Array.isArray(item) &&
+      (item as Record<string, unknown>)._type === "image",
+  );
+}
+
+function imageIdentity(image: Record<string, unknown>) {
+  const asset = image.asset;
+  const assetId =
+    asset && typeof asset === "object"
+      ? "_ref" in asset && typeof asset._ref === "string"
+        ? asset._ref
+        : "_id" in asset && typeof asset._id === "string"
+          ? asset._id
+          : ""
+      : "";
+  return typeof image._key === "string"
+    ? `${image._key}:${assetId}`
+    : assetId
+      ? `asset:${assetId}`
+      : "";
+}
+
+function validateNewImageRights(previous: unknown, next: unknown) {
+  const previousImages = new Set(
+    getBodyImages(previous).map(imageIdentity).filter(Boolean),
+  );
+  for (const image of getBodyImages(next)) {
+    const identity = imageIdentity(image);
+    if (identity && previousImages.has(identity)) continue;
+
+    const licence = image.licence;
+    if (
+      typeof licence !== "string" ||
+      !imageLicenceValues.has(licence)
+    ) {
+      return "Every new premium-body image needs a licence type.";
+    }
+
+    if (licence !== "ownWork") {
+      if (typeof image.sourceUrl !== "string" || !image.sourceUrl.trim()) {
+        return "Every new image needs a source URL unless its licence is own work.";
+      }
+      try {
+        const source = new URL(image.sourceUrl);
+        if (source.protocol !== "http:" && source.protocol !== "https:") {
+          return "Image source URLs must use HTTP or HTTPS.";
+        }
+      } catch {
+        return "Enter a valid image source URL.";
+      }
+    }
+  }
+  return null;
 }
 
 async function isPremiumEditor() {
@@ -113,6 +179,19 @@ export async function PUT(request: Request) {
     const document = await client.getDocument<PremiumDocument>(payload.documentId);
     if (document?._type !== "premiumContent") {
       return NextResponse.json({ error: "Premium content not found" }, { status: 404 });
+    }
+
+    const previousContent = document.encryptedPayload
+      ? JSON.parse(
+          decryptPremiumContent(payload.documentId, document.encryptedPayload),
+        )
+      : {};
+    const imageRightsError = validateNewImageRights(
+      previousContent,
+      payload.content,
+    );
+    if (imageRightsError) {
+      return NextResponse.json({ error: imageRightsError }, { status: 400 });
     }
 
     const writeClient = createClient({

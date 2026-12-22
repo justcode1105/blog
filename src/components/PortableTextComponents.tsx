@@ -1,6 +1,7 @@
 import type { PortableTextComponents } from "@portabletext/react";
 import { toPlainText } from "@portabletext/react";
 import { urlFor } from "../../sanity/lib/image";
+import { ImageCredits } from "./ImageCredits";
 
 function headingId(children: React.ReactNode) {
   const text = toPlainText([{ _type: "block", children: children as never }] as never);
@@ -72,10 +73,15 @@ export const portableTextComponents: PortableTextComponents = {
             alt={value.alt || ""}
             className="w-full rounded-[1.25rem]"
           />
+          <ImageCredits
+            credit={value.credit}
+            licence={value.licence}
+            sourceUrl={value.sourceUrl}
+          />
           {value.caption && (
-            <figcaption className="mt-3 text-center text-sm text-[#0f172a]/55">
+            <p className="mt-2 text-center text-sm text-[#0f172a]/55">
               {value.caption}
-            </figcaption>
+            </p>
           )}
         </figure>
       );

@@ -3,6 +3,7 @@ import { client } from "../../sanity/lib/client";
 import { isSanityConfigured } from "../../sanity/env";
 import type { SanityImageSource } from "@sanity/image-url";
 import { getPostCategory, POST_CATEGORIES } from "@/lib/categories";
+import type { ImageRights } from "@/lib/image-rights";
 
 export type Post = {
   _id?: string;
@@ -12,7 +13,7 @@ export type Post = {
   excerpt?: string;
   isPremium?: boolean;
   publishedAt?: string;
-  coverImage?: SanityImageSource;
+  coverImage?: SanityImageSource & ImageRights;
   category?: string;
   tags?: string[];
   views?: number;

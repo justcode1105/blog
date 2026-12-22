@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { SanityImageSource } from "@sanity/image-url";
 import { hasImageAsset, urlForAtMost } from "../../sanity/lib/image";
+import { ImageCredits } from "./ImageCredits";
+import type { ImageRights } from "@/lib/image-rights";
 
 export type RelatedPost = {
   _id: string;
@@ -8,7 +10,7 @@ export type RelatedPost = {
   slug: { current: string };
   excerpt?: string;
   publishedAt?: string;
-  coverImage?: SanityImageSource;
+  coverImage?: SanityImageSource & ImageRights;
   tags?: string[];
 };
 
@@ -30,23 +32,34 @@ export function RelatedPosts({
           </h2>
           <div className="grid gap-5">
             {posts.slice(0, 5).map((post) => (
-              <Link key={post._id} href={`/blog/${post.slug.current}`} className="group">
-                <div className="mb-3 aspect-[16/9] overflow-hidden rounded-xl bg-[#dbeafe]">
-                  {hasImageAsset(post.coverImage) ? (
-                    <img
-                      src={urlForAtMost(post.coverImage, 560, 315)}
-                      alt=""
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+              <article key={post._id}>
+                <figure>
+                  <Link href={`/blog/${post.slug.current}`} className="group mb-3 block aspect-[16/9] overflow-hidden rounded-xl bg-[#dbeafe]">
+                    {hasImageAsset(post.coverImage) ? (
+                      <img
+                        src={urlForAtMost(post.coverImage, 560, 315)}
+                        alt=""
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                      />
+                    ) : (
+                      <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
+                    )}
+                  </Link>
+                  {hasImageAsset(post.coverImage) && (
+                    <ImageCredits
+                      credit={post.coverImage.credit}
+                      licence={post.coverImage.licence}
+                      sourceUrl={post.coverImage.sourceUrl}
                     />
-                  ) : (
-                    <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
                   )}
-                </div>
-                <h3 className="text-base font-bold leading-5 transition group-hover:text-[#2563eb]">{post.title}</h3>
-                {post.excerpt && (
-                  <p className="mt-2 line-clamp-2 text-xs leading-5 text-[#0f172a]/65">{post.excerpt}</p>
-                )}
-              </Link>
+                </figure>
+                <Link href={`/blog/${post.slug.current}`} className="group">
+                  <h3 className="text-base font-bold leading-5 transition group-hover:text-[#2563eb]">{post.title}</h3>
+                  {post.excerpt && (
+                    <p className="mt-2 line-clamp-2 text-xs leading-5 text-[#0f172a]/65">{post.excerpt}</p>
+                  )}
+                </Link>
+              </article>
             ))}
           </div>
         </div>
@@ -61,23 +74,34 @@ export function RelatedPosts({
       </h2>
       <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
         {posts.map((post) => (
-          <Link key={post._id} href={`/blog/${post.slug.current}`} className="group">
-            <div className="mb-3 aspect-[16/9] overflow-hidden rounded-xl bg-[#dbeafe]">
-              {hasImageAsset(post.coverImage) ? (
-                <img
-                  src={urlForAtMost(post.coverImage, 560, 315)}
-                  alt=""
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+          <article key={post._id}>
+            <figure>
+              <Link href={`/blog/${post.slug.current}`} className="group mb-3 block aspect-[16/9] overflow-hidden rounded-xl bg-[#dbeafe]">
+                {hasImageAsset(post.coverImage) ? (
+                  <img
+                    src={urlForAtMost(post.coverImage, 560, 315)}
+                    alt=""
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                  />
+                ) : (
+                  <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
+                )}
+              </Link>
+              {hasImageAsset(post.coverImage) && (
+                <ImageCredits
+                  credit={post.coverImage.credit}
+                  licence={post.coverImage.licence}
+                  sourceUrl={post.coverImage.sourceUrl}
                 />
-              ) : (
-                <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
               )}
-            </div>
-            <h3 className="text-base font-bold leading-5 transition group-hover:text-[#2563eb]">{post.title}</h3>
-            {post.excerpt && (
-              <p className="mt-2 line-clamp-2 text-xs leading-5 text-[#0f172a]/65">{post.excerpt}</p>
-            )}
-          </Link>
+            </figure>
+            <Link href={`/blog/${post.slug.current}`} className="group">
+              <h3 className="text-base font-bold leading-5 transition group-hover:text-[#2563eb]">{post.title}</h3>
+              {post.excerpt && (
+                <p className="mt-2 line-clamp-2 text-xs leading-5 text-[#0f172a]/65">{post.excerpt}</p>
+              )}
+            </Link>
+          </article>
         ))}
       </div>
     </section>

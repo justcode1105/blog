@@ -47,6 +47,7 @@ export async function Footer() {
               <li><Link href="/cookie-policy" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Cookie Policy</Link></li>
               <li><Link href="/editorial-policy" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Editorial Policy</Link></li>
               <li><Link href="/corrections-policy" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Corrections Policy</Link></li>
+              <li><Link href="/copyright" className="text-sm text-[#0f172a]/65 hover:text-[#0f172a]">Copyright</Link></li>
             </ul>
           </div>
 

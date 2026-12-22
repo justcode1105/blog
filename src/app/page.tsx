@@ -6,6 +6,7 @@ import { isSanityConfigured } from "../../sanity/env";
 import { hasImageAsset, urlForAtMost } from "../../sanity/lib/image";
 import { getPostCategory } from "@/lib/categories";
 import { HomeCategorySections } from "@/components/HomeCategorySections";
+import { ImageCredits } from "@/components/ImageCredits";
 import { Poll } from "@/components/Poll";
 import {
   getCategories,
@@ -48,17 +49,28 @@ export default async function Home() {
       : "Date unavailable";
 
   const postImage = (post: Post, index: number, size: { width: number; height: number }) => (
-    <div className="relative overflow-hidden bg-[#dbeafe]" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
-      {hasImageAsset(post.coverImage) ? (
-        <img
-          src={urlForAtMost(post.coverImage, size.width, size.height)}
-          alt={post.title}
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+    <figure>
+      <Link href={`/blog/${post.slug.current}`} className="group block">
+        <div className="relative overflow-hidden bg-[#dbeafe]" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
+          {hasImageAsset(post.coverImage) ? (
+            <img
+              src={urlForAtMost(post.coverImage, size.width, size.height)}
+              alt={post.coverImage.alt || post.title}
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div className={`h-full w-full ${index % 3 === 0 ? "bg-[#bfdbfe]" : index % 3 === 1 ? "bg-[#93c5fd]" : "bg-[#dbeafe]"}`} aria-hidden="true" />
+          )}
+        </div>
+      </Link>
+      {hasImageAsset(post.coverImage) && (
+        <ImageCredits
+          credit={post.coverImage.credit}
+          licence={post.coverImage.licence}
+          sourceUrl={post.coverImage.sourceUrl}
         />
-      ) : (
-        <div className={`h-full w-full ${index % 3 === 0 ? "bg-[#bfdbfe]" : index % 3 === 1 ? "bg-[#93c5fd]" : "bg-[#dbeafe]"}`} aria-hidden="true" />
       )}
-    </div>
+    </figure>
   );
 
   return (
@@ -74,18 +86,16 @@ export default async function Home() {
 
         {leadPost ? (
           <div>
-            <Link href={`/blog/${leadPost.slug.current}`} className="group block">
-              <article>
-                {postImage(leadPost, 0, { width: 1200, height: 650 })}
-                <div className="pt-5">
+            <article>
+              {postImage(leadPost, 0, { width: 1200, height: 650 })}
+              <Link href={`/blog/${leadPost.slug.current}`} className="group block pt-5">
                   <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#2563eb]">
                     {getPostCategory(leadPost).name} <span className="px-1 text-[#0f172a]/30">•</span> {formatDate(leadPost.publishedAt)}
                   </p>
                   <h2 className="max-w-3xl text-4xl font-bold leading-[1.02] tracking-[-0.055em] md:text-6xl">{leadPost.title}</h2>
                   {leadPost.excerpt && <p className="mt-4 max-w-2xl text-lg leading-7 text-[#0f172a]/65">{leadPost.excerpt}</p>}
-                </div>
-              </article>
-            </Link>
+              </Link>
+            </article>
           </div>
         ) : (
           <p className="py-16 text-center text-[#0f172a]/60">No stories have been published yet.</p>
@@ -102,15 +112,15 @@ export default async function Home() {
           </div>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {latestPosts.map((post, index) => (
-              <Link href={`/blog/${post.slug.current}`} key={post.slug.current} className="group">
-                <article>
-                  <div className="mb-4 aspect-[4/3] overflow-hidden">{postImage(post, index + 1, { width: 640, height: 480 })}</div>
+              <article key={post.slug.current}>
+                  <div className="mb-4">{postImage(post, index + 1, { width: 640, height: 480 })}</div>
+                  <Link href={`/blog/${post.slug.current}`} className="group">
                   <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">{getPostCategory(post).name}</p>
                   <h3 className="text-xl font-bold leading-tight tracking-[-0.03em] transition group-hover:text-[#2563eb]">{post.title}</h3>
                   {post.excerpt && <p className="mt-2 text-sm leading-6 text-[#0f172a]/60">{post.excerpt}</p>}
                   <time dateTime={post.publishedAt} className="mt-3 block text-xs text-[#0f172a]/50">{formatDate(post.publishedAt)}</time>
-                </article>
-              </Link>
+                  </Link>
+              </article>
             ))}
             {!latestPosts.length && <p className="py-8 text-[#0f172a]/60">More stories are on the way.</p>}
           </div>

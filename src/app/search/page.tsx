@@ -6,6 +6,8 @@ import { hasImageAsset, urlForAtMost } from "../../../sanity/lib/image";
 import { isSanityConfigured } from "../../../sanity/env";
 import { slugifyCategory } from "@/lib/posts";
 import { getPostCategory } from "@/lib/categories";
+import { ImageCredits } from "@/components/ImageCredits";
+import type { ImageRights } from "@/lib/image-rights";
 
 export const instant = false;
 
@@ -26,7 +28,7 @@ type Post = {
   keywords?: string[];
   publishedAt?: string;
   _updatedAt?: string;
-  coverImage?: import("@sanity/image-url").SanityImageSource;
+  coverImage?: import("@sanity/image-url").SanityImageSource & ImageRights;
   category?: string;
   tags?: string[];
   body?: unknown[];
@@ -135,12 +137,12 @@ export default async function SearchPage({
           {results.length ? (
             <div className="grid gap-0 border-t border-[#0f172a]/15">
               {results.map((post) => (
-                <Link
-                  href={`/blog/${post.slug.current}`}
+                <div
                   key={post._id || post.slug.current}
-                  className="group grid gap-5 border-b border-[#0f172a]/15 py-6 sm:grid-cols-[160px_1fr]"
+                  className="grid gap-5 border-b border-[#0f172a]/15 py-6 sm:grid-cols-[160px_1fr]"
                 >
-                  <div className="aspect-[16/10] overflow-hidden rounded-xl bg-[#dbeafe]">
+                  <figure>
+                    <Link href={`/blog/${post.slug.current}`} className="group block aspect-[16/10] overflow-hidden rounded-xl bg-[#dbeafe]">
                     {hasImageAsset(post.coverImage) ? (
                       <img
                         src={urlForAtMost(post.coverImage, 640, 400)}
@@ -150,8 +152,17 @@ export default async function SearchPage({
                     ) : (
                       <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
                     )}
-                  </div>
+                    </Link>
+                    {hasImageAsset(post.coverImage) && (
+                      <ImageCredits
+                        credit={post.coverImage.credit}
+                        licence={post.coverImage.licence}
+                        sourceUrl={post.coverImage.sourceUrl}
+                      />
+                    )}
+                  </figure>
                   <article>
+                    <Link href={`/blog/${post.slug.current}`} className="group">
                     <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">
                       {getPostCategory(post).name}
                     </p>
@@ -160,8 +171,9 @@ export default async function SearchPage({
                     </h2>
                     {post.excerpt && <p className="mt-2 text-sm leading-6 text-[#0f172a]/60">{post.excerpt}</p>}
                     <time className="mt-3 block text-xs text-[#0f172a]/50">{formatDate(post.publishedAt)}</time>
+                    </Link>
                   </article>
-                </Link>
+                </div>
               ))}
             </div>
           ) : (

@@ -12,6 +12,7 @@ import { DEV_BLOG_AUTHOR } from "@/lib/editorial";
 import { ShareButtons } from "@/components/ShareButtons";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { portableTextComponents } from "@/components/PortableTextComponents";
+import { ImageCredits } from "@/components/ImageCredits";
 import { RelatedPosts, type RelatedPost } from "@/components/RelatedPosts";
 import { NativeShareButton } from "@/components/NativeShareButton";
 import { ViewTracker } from "@/components/ViewTracker";
@@ -19,6 +20,7 @@ import { CommentSection } from "@/components/CommentSection";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { hasPremiumAccess } from "@/lib/premium";
 import { decryptPremiumContent } from "@/lib/premium-content-crypto";
+import type { ImageRights } from "@/lib/image-rights";
 
 export const instant = false;
 
@@ -34,7 +36,7 @@ type Post = {
   _updatedAt?: string;
   publishedAt?: string;
   category?: string;
-  coverImage?: SanityImageSource;
+  coverImage?: SanityImageSource & ImageRights;
   tags?: string[];
   sources?: Array<{ title: string; url: string }>;
   originalContribution?: string;
@@ -403,17 +405,26 @@ export default async function ArticlePage({
 
           <div className="grid gap-10 lg:grid-cols-[minmax(0,720px)_280px] lg:justify-between">
             <div className="min-w-0">
-              <div className="aspect-[16/9] overflow-hidden rounded-[2rem] bg-[#dbeafe]">
-                {hasImageAsset(post.coverImage) ? (
-                  <img
-                    src={urlForAtMost(post.coverImage, 1600, 900)}
-                    alt={post.title}
-                    className="h-full w-full object-cover"
+              <figure>
+                <div className="aspect-[16/9] overflow-hidden rounded-[2rem] bg-[#dbeafe]">
+                  {hasImageAsset(post.coverImage) ? (
+                    <img
+                      src={urlForAtMost(post.coverImage, 1600, 900)}
+                      alt={post.coverImage.alt || post.title}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
+                  )}
+                </div>
+                {hasImageAsset(post.coverImage) && (
+                  <ImageCredits
+                    credit={post.coverImage.credit}
+                    licence={post.coverImage.licence}
+                    sourceUrl={post.coverImage.sourceUrl}
                   />
-                ) : (
-                  <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
                 )}
-              </div>
+              </figure>
 
               <div className="prose mx-auto mt-12 max-w-2xl text-lg text-[#0f172a]/80">
                 {!canReadFullArticle ? (

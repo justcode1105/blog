@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { hasImageAsset, urlForAtMost } from "../../sanity/lib/image";
+import { ImageCredits } from "./ImageCredits";
 import {
   getPostsForCategory,
   type Category,
@@ -41,17 +42,28 @@ export function HomeCategorySections({
       : "Date unavailable";
 
   const postImage = (post: Post, index: number, size: { width: number; height: number }) => (
-    <div className="relative overflow-hidden bg-[#dbeafe]" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
-      {hasImageAsset(post.coverImage) ? (
-        <img
-          src={urlForAtMost(post.coverImage, size.width, size.height)}
-          alt={post.title}
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+    <figure>
+      <Link href={`/blog/${post.slug.current}`} className="group block">
+        <div className="relative overflow-hidden bg-[#dbeafe]" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
+          {hasImageAsset(post.coverImage) ? (
+            <img
+              src={urlForAtMost(post.coverImage, size.width, size.height)}
+              alt={post.coverImage.alt || post.title}
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div className={`h-full w-full ${index % 3 === 0 ? "bg-[#bfdbfe]" : index % 3 === 1 ? "bg-[#93c5fd]" : "bg-[#dbeafe]"}`} aria-hidden="true" />
+          )}
+        </div>
+      </Link>
+      {hasImageAsset(post.coverImage) && (
+        <ImageCredits
+          credit={post.coverImage.credit}
+          licence={post.coverImage.licence}
+          sourceUrl={post.coverImage.sourceUrl}
         />
-      ) : (
-        <div className={`h-full w-full ${index % 3 === 0 ? "bg-[#bfdbfe]" : index % 3 === 1 ? "bg-[#93c5fd]" : "bg-[#dbeafe]"}`} aria-hidden="true" />
       )}
-    </div>
+    </figure>
   );
 
   return (
@@ -78,9 +90,9 @@ export function HomeCategorySections({
             {categoryIndex === 0 ? (
               <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,.95fr)]">
                 {categoryPosts[0] && (
-                  <Link href={`/blog/${categoryPosts[0].slug.current}`} className="group">
-                    <article>
-                      {postImage(categoryPosts[0], 0, { width: 800, height: 520 })}
+                  <article>
+                    {postImage(categoryPosts[0], 0, { width: 800, height: 520 })}
+                    <Link href={`/blog/${categoryPosts[0].slug.current}`} className="group">
                       <p className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">{category}</p>
                       <h3 className="mt-2 text-2xl font-bold leading-tight tracking-[-0.035em] transition group-hover:text-[#2563eb]">
                         {categoryPosts[0].title}
@@ -91,32 +103,33 @@ export function HomeCategorySections({
                       <time dateTime={categoryPosts[0].publishedAt} className="mt-3 block text-xs text-[#0f172a]/50">
                         {formatDate(categoryPosts[0].publishedAt)}
                       </time>
-                    </article>
-                  </Link>
+                    </Link>
+                  </article>
                 )}
                 <div>
                   {categoryPosts.slice(1).map((post) => (
-                    <Link
-                      href={`/blog/${post.slug.current}`}
+                    <article
                       key={post.slug.current}
-                      className="group grid grid-cols-[minmax(0,1fr)_150px] gap-4 border-b border-[#0f172a]/10 py-4 first:pt-0"
+                      className="grid grid-cols-[minmax(0,1fr)_150px] gap-4 border-b border-[#0f172a]/10 py-4 first:pt-0"
                     >
                       <div>
-                        <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-[#2563eb]">{category}</p>
-                        <h3 className="font-bold leading-5 transition group-hover:text-[#2563eb]">{post.title}</h3>
-                        <time className="mt-2 block text-xs text-[#0f172a]/50">{formatDate(post.publishedAt)}</time>
+                        <Link href={`/blog/${post.slug.current}`} className="group">
+                          <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-[#2563eb]">{category}</p>
+                          <h3 className="font-bold leading-5 transition group-hover:text-[#2563eb]">{post.title}</h3>
+                          <time className="mt-2 block text-xs text-[#0f172a]/50">{formatDate(post.publishedAt)}</time>
+                        </Link>
                       </div>
                       {postImage(post, 1, { width: 300, height: 180 })}
-                    </Link>
+                    </article>
                   ))}
                 </div>
               </div>
             ) : (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {categoryPosts.map((post, index) => (
-                  <Link href={`/blog/${post.slug.current}`} key={post.slug.current} className="group">
-                    <article>
+                  <article key={post.slug.current}>
                       {postImage(post, index + categoryIndex, { width: 640, height: 390 })}
+                      <Link href={`/blog/${post.slug.current}`} className="group">
                       <p className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-[#2563eb]">{category}</p>
                       <h3 className="mt-2 text-xl font-bold leading-tight tracking-[-0.035em] transition group-hover:text-[#2563eb]">
                         {post.title}
@@ -126,8 +139,8 @@ export function HomeCategorySections({
                         {formatDate(post.publishedAt)}
                       </time>
                       <span className="mt-4 block text-xs font-bold text-[#2563eb]">Read more <span aria-hidden="true">›</span></span>
-                    </article>
-                  </Link>
+                      </Link>
+                  </article>
                 ))}
               </div>
             )}

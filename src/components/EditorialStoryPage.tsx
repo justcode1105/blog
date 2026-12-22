@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { hasImageAsset, urlForAtMost } from "../../sanity/lib/image";
+import { ImageCredits } from "./ImageCredits";
 import type { Post } from "@/lib/posts";
 
 type EditorialStoryPageProps = {
@@ -42,19 +43,28 @@ export function EditorialStoryPage({
               </article>
             </Link>
 
-            <Link href={`/blog/${lead.slug.current}`} className="group order-1 md:order-2">
-              <div className="aspect-[16/9] overflow-hidden bg-[#dbeafe]">
-                {hasImageAsset(lead.coverImage) ? (
-                  <img
-                    src={urlForAtMost(lead.coverImage, 1400, 790)}
-                    alt=""
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                  />
-                ) : (
-                  <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
-                )}
-              </div>
-            </Link>
+            <figure className="order-1 md:order-2">
+              <Link href={`/blog/${lead.slug.current}`} className="group block">
+                <div className="aspect-[16/9] overflow-hidden bg-[#dbeafe]">
+                  {hasImageAsset(lead.coverImage) ? (
+                    <img
+                      src={urlForAtMost(lead.coverImage, 1400, 790)}
+                      alt=""
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
+                  )}
+                </div>
+              </Link>
+              {hasImageAsset(lead.coverImage) && (
+                <ImageCredits
+                  credit={lead.coverImage.credit}
+                  licence={lead.coverImage.licence}
+                  sourceUrl={lead.coverImage.sourceUrl}
+                />
+              )}
+            </figure>
           </section>
 
           {secondaryPosts.length > 0 && (
@@ -87,23 +97,28 @@ export function EditorialStoryPage({
               </h2>
               <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
                 {gridPosts.map((post) => (
-                  <Link
-                    key={post._id || post.slug.current}
-                    href={`/blog/${post.slug.current}`}
-                    className="group"
-                  >
-                    <article>
-                      <div className="mb-3 aspect-[4/3] overflow-hidden bg-[#dbeafe]">
-                        {hasImageAsset(post.coverImage) ? (
-                          <img
-                            src={urlForAtMost(post.coverImage, 720, 540)}
-                            alt=""
-                            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                  <article key={post._id || post.slug.current}>
+                      <figure className="mb-3">
+                        <Link href={`/blog/${post.slug.current}`} className="group block aspect-[4/3] overflow-hidden bg-[#dbeafe]">
+                          {hasImageAsset(post.coverImage) ? (
+                            <img
+                              src={urlForAtMost(post.coverImage, 720, 540)}
+                              alt=""
+                              className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
+                          )}
+                        </Link>
+                        {hasImageAsset(post.coverImage) && (
+                          <ImageCredits
+                            credit={post.coverImage.credit}
+                            licence={post.coverImage.licence}
+                            sourceUrl={post.coverImage.sourceUrl}
                           />
-                        ) : (
-                          <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
                         )}
-                      </div>
+                      </figure>
+                      <Link href={`/blog/${post.slug.current}`} className="group">
                       <h3 className="font-bold leading-snug transition group-hover:text-[#2563eb]">
                         {post.title}
                       </h3>
@@ -112,8 +127,8 @@ export function EditorialStoryPage({
                           {post.excerpt}
                         </p>
                       )}
-                    </article>
                   </Link>
+                  </article>
                 ))}
               </div>
             </section>

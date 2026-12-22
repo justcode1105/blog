@@ -146,6 +146,12 @@ export function PremiumContentBodyInput(props: StringInputProps) {
   return (
     <div>
       <p>{status}</p>
+      <p>
+        Include alt text on new image blocks. A licence and source URL are
+        required, except that own-work images do not need a source URL. Use
+        licence values: ownWork, stock, creativeCommons, pressKit,
+        permissionGranted, or unknown.
+      </p>
       <textarea
         aria-label="Premium article content JSON"
         value={content}

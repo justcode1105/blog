@@ -22,6 +22,21 @@ Open `http://localhost:3000` locally.
 
 The included demo article is shown until Sanity credentials are configured.
 
+### Audit image rights metadata
+
+Run the read-only audit with access to the Sanity dataset and, when premium
+posts exist, the premium-content encryption key available in the environment.
+For private datasets, configure `SANITY_API_READ_TOKEN`:
+
+```bash
+node --env-file=.env.local scripts/audit-image-rights.mjs > image-rights-audit.csv
+```
+
+The CSV contains one row per published article image, including cover and
+in-body images, source and credit metadata, the image URL, and missing or
+unknown source/licence flags. The script only queries Sanity; it does not edit
+or delete content.
+
 ### Protecting premium content
 
 The Sanity dataset must be private for premium content to be protected from direct Sanity API reads. In Sanity Manage, open **API → Datasets** and change the dataset access to **Private**. Keep `SANITY_API_READ_TOKEN` server-only; never add it to a `NEXT_PUBLIC_` variable. The embedded Studio continues to use Sanity's own authenticated Studio access.
