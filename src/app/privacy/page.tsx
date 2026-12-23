@@ -35,8 +35,8 @@ export default function PrivacyPage() {
         <p>
           Clerk and other site features may use cookies for authentication and
           site operation. The site also uses browser local storage for poll and
-          article-view functionality. Vercel Analytics and advertising partners
-          may use cookies or similar technologies for
+          article-view functionality. Vercel Analytics, Google Tag Manager, and
+          advertising partners may use cookies or similar technologies for
           analytics and advertising. You can manage or delete cookies through
           your browser settings; blocking them may affect some features. TODO:
           Confirm the cookies and similar technologies actually set in production,
@@ -44,16 +44,20 @@ export default function PrivacyPage() {
         </p>
         <h2>Analytics</h2>
         <p>
-          The site uses Vercel Analytics to understand site usage and support
-          site measurement. This service may process technical information about
-          visits and interactions.
+          The site uses Vercel Analytics and Google Tag Manager to understand
+          site usage and support site measurement. These services may process
+          technical information about visits and interactions. TODO: Confirm
+          which Google Analytics or other tags are active through Tag Manager
+          and link their applicable privacy information.
         </p>
-        <h2>Advertising partners</h2>
+        <h2>Google AdSense</h2>
         <p>
-          We may use third-party advertising partners to display advertisements.
-          These partners may use cookies or similar technologies to deliver,
-          measure, and personalize ads. Advertising scripts are not loaded for
-          signed-in Supporter or Premium members with an active paid period.
+          We may use Google AdSense to display advertisements. Google and its partners may use cookies or similar technologies to serve and measure ads, including ads based on a user&apos;s prior visits to this website or other websites. Google may use information collected from this site for advertising and personalization as described in its policies.
+          AdSense and Google Tag Manager scripts are not loaded for signed-in Supporter or Premium members with an active paid period.
+          Learn more in{" "}
+          <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google&apos;s advertising policies</a>
+          {" "}and manage personalized advertising through{" "}
+          <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>.
         </p>
         <h2>Sanity</h2>
         <p>We use Sanity to store and deliver published content. Content delivery may involve processing limited technical information necessary to serve the site.</p>
