@@ -259,6 +259,8 @@ export default async function ArticlePage({
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.thedevblog.tech";
   const shareUrl = `${siteUrl}/blog/${slug}`;
   const articleContent = post.body ? toPlainText(post.body as never) : "";
+  const articleShareText =
+    articleContent || post.excerpt || `Read ${post.title} on The DevBlog`;
   const storedAuthorName = post.author?.name?.trim();
   const isSiteAuthor =
     !storedAuthorName || storedAuthorName.toLowerCase() === "methembedev";
@@ -361,7 +363,7 @@ export default async function ArticlePage({
                 <NativeShareButton
                   url={shareUrl}
                   title={post.title}
-                  text={post.excerpt || `Read ${post.title} on The DevBlog`}
+                  text={[post.title, articleShareText].join("\n\n")}
                 />
               </div>
             </div>
@@ -473,6 +475,7 @@ export default async function ArticlePage({
                   url={shareUrl}
                   title={post.title}
                   excerpt={post.excerpt}
+                  articleText={articleShareText}
                 />
               </footer>
             </div>

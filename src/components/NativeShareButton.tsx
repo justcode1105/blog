@@ -38,7 +38,7 @@ export function NativeShareButton({
   async function shareArticle() {
     const shareData = {
       title,
-      text: text.length > 160 ? text.slice(0, 157).trimEnd() + "..." : text,
+      text,
       url,
     };
 

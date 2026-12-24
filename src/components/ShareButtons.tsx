@@ -6,17 +6,21 @@ export function ShareButtons({
   url,
   title,
   excerpt,
+  articleText,
 }: {
   url: string;
   title: string;
   excerpt?: string;
+  articleText: string;
 }) {
   const iconClass =
     "flex h-11 w-11 items-center justify-center rounded-full border border-[#0f172a]/15 text-sm font-bold transition hover:border-[#0f172a] hover:bg-[#0f172a] hover:text-white";
   const encodedUrl = encodeURIComponent(url);
   const excerptText = [title, excerpt].filter(Boolean).join(" — ");
   const encodedExcerptText = encodeURIComponent(excerptText);
-  const whatsappText = [title, excerpt, url].filter(Boolean).join("\n\n");
+  const whatsappText = [title, articleText || excerpt, url]
+    .filter(Boolean)
+    .join("\n\n");
   const encodedWhatsappText = encodeURIComponent(whatsappText);
 
   return (
