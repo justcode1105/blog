@@ -10,7 +10,7 @@ const NextStudio = dynamic(
 
 export default function StudioPage() {
   return (
-    <main className="min-h-screen">
+    <main className="studio-shell min-h-screen">
       <NextStudio config={config} />
     </main>
   );

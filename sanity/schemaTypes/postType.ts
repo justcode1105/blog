@@ -120,22 +120,6 @@ export const postType = defineType({
         ),
     }),
     defineField({
-      name: "originalContribution",
-      title: "Original contribution",
-      type: "text",
-      rows: 4,
-      description:
-        "Add original value for readers: a test you ran, a checklist, a migration step, or a clearly labeled opinion.",
-      hidden: ({ document }) => document?.isPremium === true,
-      validation: (rule) =>
-        rule.custom((value, context) =>
-          context.document?.isPremium === true ||
-          (typeof value === "string" && value.length >= 40 && value.length <= 800)
-            ? true
-            : "Enter an original contribution between 40 and 800 characters.",
-        ),
-    }),
-    defineField({
       name: "correctionNote",
       title: "Correction notice",
       type: "text",

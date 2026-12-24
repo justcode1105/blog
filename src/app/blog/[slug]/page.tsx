@@ -39,7 +39,6 @@ type Post = {
   coverImage?: SanityImageSource & ImageRights;
   tags?: string[];
   sources?: Array<{ title: string; url: string }>;
-  originalContribution?: string;
   correctionNote?: string;
   correctionDate?: string;
   premiumContentId?: string;
@@ -70,7 +69,7 @@ async function getPost(slug: string): Promise<Post | null> {
 
 async function getPremiumPostContent(
   premiumContentId: string,
-): Promise<Pick<Post, "sources" | "originalContribution" | "correctionNote" | "correctionDate" | "body">> {
+): Promise<Pick<Post, "sources" | "correctionNote" | "correctionDate" | "body">> {
   if (!process.env.SANITY_API_READ_TOKEN) {
     throw new Error("SANITY_API_READ_TOKEN is required to read premium content");
   }
@@ -89,16 +88,16 @@ async function getPremiumPostContent(
 
   return JSON.parse(
     decryptPremiumContent(premiumContentId, document.encryptedPayload),
-  ) as Pick<Post, "sources" | "originalContribution" | "correctionNote" | "correctionDate" | "body">;
+  ) as Pick<Post, "sources" | "correctionNote" | "correctionDate" | "body">;
 }
 
-async function getPostContent(postId: string): Promise<Pick<Post, "sources" | "originalContribution" | "correctionNote" | "correctionDate" | "body">> {
+async function getPostContent(postId: string): Promise<Pick<Post, "sources" | "correctionNote" | "correctionDate" | "body">> {
   "use cache";
   cacheLife({ revalidate: 120, expire: 300 });
   cacheTag("sanity", "posts", `post:${postId}`);
 
-  return client.fetch<Pick<Post, "sources" | "originalContribution" | "correctionNote" | "correctionDate" | "body">>(
-    `*[_type == "post" && _id == $postId][0]{sources[]{title,url},originalContribution,correctionNote,correctionDate,body}`,
+  return client.fetch<Pick<Post, "sources" | "correctionNote" | "correctionDate" | "body">>(
+    `*[_type == "post" && _id == $postId][0]{sources[]{title,url},correctionNote,correctionDate,body}`,
     { postId },
   );
 }
@@ -368,12 +367,6 @@ export default async function ArticlePage({
             </div>
             {post.excerpt && (
               <p className="mx-auto mt-7 max-w-2xl text-xl leading-8 text-[#0f172a]/65">{post.excerpt}</p>
-            )}
-            {canReadFullArticle && post.originalContribution && (
-              <aside className="mx-auto mt-6 max-w-2xl rounded-2xl border border-[#2563eb]/20 bg-[#eff6ff] px-5 py-4 text-left">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1d4ed8]">The practical takeaway</p>
-                <p className="mt-2 text-sm leading-6 text-[#0f172a]/75">{post.originalContribution}</p>
-              </aside>
             )}
             <div className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm font-semibold text-[#0f172a]/55">
               {publishedAt && (

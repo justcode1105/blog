@@ -63,6 +63,23 @@ a {
   color: var(--foreground);
 }
 
+body:has(.studio-shell) #site-header,
+body:has(.studio-shell) #site-footer {
+  display: none;
+}
+
+body:has(.studio-shell) {
+  background: #f8fafc;
+}
+
+.studio-shell {
+  width: 100%;
+  min-height: 100dvh;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72)),
+    url("/blueprint-paper.webp") center top / cover no-repeat;
+}
+
 /* Prose/typography styles now handled by @tailwindcss/typography plugin */
 /* Custom prose overrides if needed */
 .prose {
