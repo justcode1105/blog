@@ -148,6 +148,7 @@ export default async function SearchPage({
                         src={urlForAtMost(post.coverImage, 640, 400)}
                         alt=""
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                        loading="lazy"
                       />
                     ) : (
                       <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />

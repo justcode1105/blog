@@ -75,6 +75,7 @@ export default async function TopicsPage() {
                               src={urlForAtMost(lead.coverImage, 1200, 675)}
                               alt=""
                               className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                              loading="lazy"
                             />
                           ) : (
                             <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />

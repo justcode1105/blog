@@ -407,6 +407,8 @@ export default async function ArticlePage({
                       src={urlForAtMost(post.coverImage, 1600, 900)}
                       alt={post.coverImage.alt || post.title}
                       className="h-full w-full object-cover"
+                      loading="eager"
+                      fetchPriority="high"
                     />
                   ) : (
                     <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />

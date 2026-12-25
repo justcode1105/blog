@@ -3,14 +3,22 @@ import { hasImageAsset, urlForAtMost } from "../../sanity/lib/image";
 import { ImageCredits } from "./ImageCredits";
 import type { Post } from "@/lib/posts";
 
+type StoryPagination = {
+  page: number;
+  totalPages: number;
+  href: (page: number) => string;
+};
+
 type EditorialStoryPageProps = {
   title: string;
   posts: Post[];
+  pagination?: StoryPagination;
 };
 
 export function EditorialStoryPage({
   title,
   posts,
+  pagination,
 }: EditorialStoryPageProps) {
   const [lead, ...remainingPosts] = posts;
   const secondaryPosts = remainingPosts.slice(0, 3);
@@ -51,6 +59,8 @@ export function EditorialStoryPage({
                       src={urlForAtMost(lead.coverImage, 1400, 790)}
                       alt=""
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                      loading="eager"
+                      fetchPriority="high"
                     />
                   ) : (
                     <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
@@ -105,6 +115,7 @@ export function EditorialStoryPage({
                               src={urlForAtMost(post.coverImage, 720, 540)}
                               alt=""
                               className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                              loading="lazy"
                             />
                           ) : (
                             <div className="h-full w-full bg-[linear-gradient(135deg,#bfdbfe_0%,#93c5fd_100%)]" />
@@ -136,6 +147,39 @@ export function EditorialStoryPage({
         </>
       ) : (
         <p className="py-12 text-[#0f172a]/60">More stories are on the way.</p>
+      )}
+
+      {pagination && pagination.totalPages > 1 && (
+        <nav
+          aria-label="Category article pages"
+          className="mt-10 flex items-center justify-between border-t border-[#0f172a]/15 pt-5"
+        >
+          {pagination.page > 1 ? (
+            <Link
+              href={pagination.href(pagination.page - 1)}
+              rel="prev"
+              className="text-sm font-bold text-[#2563eb] hover:underline"
+            >
+              ← Previous
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span aria-current="page" className="text-sm text-[#0f172a]/60">
+            Page {pagination.page} of {pagination.totalPages}
+          </span>
+          {pagination.page < pagination.totalPages ? (
+            <Link
+              href={pagination.href(pagination.page + 1)}
+              rel="next"
+              className="text-sm font-bold text-[#2563eb] hover:underline"
+            >
+              Next →
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
       )}
     </main>
   );

@@ -72,6 +72,7 @@ export const portableTextComponents: PortableTextComponents = {
             src={urlFor(value).width(1200).height(675).fit("max").url()}
             alt={value.alt || ""}
             className="w-full rounded-[1.25rem]"
+            loading="lazy"
           />
           <ImageCredits
             credit={value.credit}
